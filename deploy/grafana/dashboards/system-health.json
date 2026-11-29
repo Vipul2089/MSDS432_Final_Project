@@ -16,16 +16,16 @@
   "panels": [
     {
       "type": "row",
-      "title": "Status",
+      "title": "R1 \u00b7 Real-time system status and health",
       "collapsed": false,
+      "panels": [],
+      "id": 19,
       "gridPos": {
         "x": 0,
         "y": 0,
         "w": 24,
         "h": 1
-      },
-      "panels": [],
-      "id": 1
+      }
     },
     {
       "type": "stat",
@@ -38,7 +38,7 @@
       "gridPos": {
         "x": 0,
         "y": 1,
-        "w": 8,
+        "w": 12,
         "h": 4
       },
       "targets": [
@@ -98,7 +98,7 @@
           "fields": "",
           "values": false
         },
-        "colorMode": "background",
+        "colorMode": "value",
         "graphMode": "none",
         "textMode": "value_and_name",
         "justifyMode": "center",
@@ -111,6 +111,155 @@
     },
     {
       "type": "stat",
+      "title": "Lifecycle (dlm)",
+      "description": "Whether a dlm instance holds the lock and is running jobs.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 1,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max(dlm_lock_held) or vector(0)",
+          "legendFormat": "",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "No active dlm",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "Active",
+                  "color": "green"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "text": {
+          "titleSize": 16,
+          "valueSize": 30
+        }
+      },
+      "id": 5
+    },
+    {
+      "type": "stat",
+      "title": "Failed jobs",
+      "description": "Jobs that gave up after their retries; they need someone to look at them.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "catalog"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 1,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "catalog"
+          },
+          "rawSql": "SELECT count(*) AS failed FROM migration_jobs WHERE status = 'FAILED'",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "text": {
+          "titleSize": 16,
+          "valueSize": 30
+        }
+      },
+      "id": 6
+    },
+    {
+      "type": "stat",
       "title": "Ingest rate",
       "description": "Events indexed per second over the last minute. Ingest runs only when new files arrive in the inbox, so the rate is 0 between loads; the line shows the selected time range.",
       "datasource": {
@@ -118,9 +267,9 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "x": 8,
-        "y": 1,
-        "w": 4,
+        "x": 0,
+        "y": 5,
+        "w": 8,
         "h": 4
       },
       "targets": [
@@ -170,9 +319,9 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "x": 12,
-        "y": 1,
-        "w": 4,
+        "x": 8,
+        "y": 5,
+        "w": 8,
         "h": 4
       },
       "targets": [
@@ -236,98 +385,16 @@
     },
     {
       "type": "stat",
-      "title": "Lifecycle (dlm)",
-      "description": "Whether a dlm instance holds the lock and is running jobs.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "x": 16,
-        "y": 1,
-        "w": 4,
-        "h": 4
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "max(dlm_lock_held) or vector(0)",
-          "legendFormat": "",
-          "instant": true,
-          "range": false
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "red",
-                "value": null
-              },
-              {
-                "color": "green",
-                "value": 1
-              }
-            ]
-          },
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [
-            {
-              "type": "value",
-              "options": {
-                "0": {
-                  "text": "No active dlm",
-                  "color": "red"
-                },
-                "1": {
-                  "text": "Active",
-                  "color": "green"
-                }
-              }
-            }
-          ]
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "background",
-        "graphMode": "none",
-        "textMode": "value",
-        "justifyMode": "center",
-        "text": {
-          "titleSize": 16,
-          "valueSize": 30
-        }
-      },
-      "id": 5
-    },
-    {
-      "type": "stat",
-      "title": "Failed jobs",
-      "description": "Jobs that gave up after their retries; they need someone to look at them.",
+      "title": "Error share",
+      "description": "Error events as a share of all events in the selected range.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "catalog"
       },
       "gridPos": {
-        "x": 20,
-        "y": 1,
-        "w": 4,
+        "x": 16,
+        "y": 5,
+        "w": 8,
         "h": 4
       },
       "targets": [
@@ -337,7 +404,7 @@
             "type": "grafana-postgresql-datasource",
             "uid": "catalog"
           },
-          "rawSql": "SELECT count(*) AS failed FROM migration_jobs WHERE status = 'FAILED'",
+          "rawSql": "SELECT 100.0 * sum(error_count) / nullif(sum(event_count), 0) AS pct FROM obs_gold.fact_events_hourly WHERE $__timeFilter(hour_start)",
           "format": "table",
           "rawQuery": true,
           "editorMode": "code"
@@ -345,22 +412,8 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 1
-              }
-            ]
-          },
-          "color": {
-            "mode": "thresholds"
-          }
+          "unit": "percent",
+          "decimals": 1
         },
         "overrides": []
       },
@@ -372,7 +425,7 @@
           "fields": "",
           "values": false
         },
-        "colorMode": "background",
+        "colorMode": "none",
         "graphMode": "none",
         "textMode": "value",
         "justifyMode": "center",
@@ -381,20 +434,7 @@
           "valueSize": 30
         }
       },
-      "id": 6
-    },
-    {
-      "type": "row",
-      "title": "Throughput and latency",
-      "collapsed": false,
-      "gridPos": {
-        "x": 0,
-        "y": 5,
-        "w": 24,
-        "h": 1
-      },
-      "panels": [],
-      "id": 7
+      "id": 21
     },
     {
       "type": "timeseries",
@@ -406,9 +446,9 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 6,
+        "y": 9,
         "w": 12,
-        "h": 8
+        "h": 7
       },
       "targets": [
         {
@@ -450,9 +490,9 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 6,
+        "y": 9,
         "w": 12,
-        "h": 8
+        "h": 7
       },
       "targets": [
         {
@@ -494,9 +534,9 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 14,
+        "y": 16,
         "w": 8,
-        "h": 8
+        "h": 7
       },
       "targets": [
         {
@@ -538,9 +578,9 @@
       },
       "gridPos": {
         "x": 8,
-        "y": 14,
+        "y": 16,
         "w": 8,
-        "h": 8
+        "h": 7
       },
       "targets": [
         {
@@ -574,17 +614,1207 @@
     },
     {
       "type": "timeseries",
-      "title": "Search time by tier (95th percentile)",
-      "description": "95th percentile time per tier, from router metrics. HOT is amber above 1 s and red above 2 s.",
+      "title": "Observed service restarts in the last hour",
+      "description": "Changes in observed process start time over the preceding hour. Restarts between scrapes can be missed.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
         "x": 16,
-        "y": 14,
+        "y": 16,
         "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "changes(process_start_time_seconds{job=\"services\"}[1h])",
+          "legendFormat": "{{service}}",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "id": 20
+    },
+    {
+      "type": "row",
+      "title": "R2 \u00b7 Log volume and ingest throughput",
+      "collapsed": false,
+      "panels": [],
+      "id": 22,
+      "gridPos": {
+        "x": 0,
+        "y": 23,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Events loaded per hour by source",
+      "description": "Events indexed per hour, by source, from finished ingest batches.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "catalog"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 15,
         "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "catalog"
+          },
+          "rawSql": "SELECT $__timeGroupAlias(b.finished_at, '1h', 0), s.source_name AS metric, sum(b.rows_loaded) AS value FROM ingest_batches b JOIN log_sources s USING (source_id) WHERE $__timeFilter(b.finished_at) GROUP BY 1, 2 ORDER BY 1",
+          "format": "time_series",
+          "rawQuery": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 60
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "id": 14
+    },
+    {
+      "type": "table",
+      "title": "Rejected rows per batch",
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "catalog"
+      },
+      "gridPos": {
+        "x": 15,
+        "y": 24,
+        "w": 9,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "catalog"
+          },
+          "rawSql": "SELECT batch_id, started_at, rows_read, rows_rejected FROM ingest_batches WHERE $__timeFilter(started_at) ORDER BY batch_id DESC",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {},
+      "id": 24
+    },
+    {
+      "type": "table",
+      "title": "Hourly events/s and event MB/s by source",
+      "description": "Hourly average based on event time and event byte fields.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "catalog"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 24,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "catalog"
+          },
+          "rawSql": "SELECT hour_start, source, sum(event_count) AS events, round(sum(event_count)/3600.0,2) AS events_per_second, round(sum(bytes_total)/3600000000.0,6) AS event_mb_per_second FROM obs_gold.fact_events_hourly WHERE $__timeFilter(hour_start) GROUP BY 1,2 ORDER BY 1 DESC,2",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {},
+      "id": 23
+    },
+    {
+      "type": "row",
+      "title": "R3 \u00b7 Security and threat event summary",
+      "collapsed": false,
+      "panels": [],
+      "id": 25,
+      "gridPos": {
+        "x": 0,
+        "y": 38,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Events",
+      "description": "Events in the selected range, from the hourly rollup.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "catalog"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 39,
+        "w": 4,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "catalog"
+          },
+          "rawSql": "SELECT coalesce(sum(event_count), 0) AS events FROM obs_gold.fact_events_hourly WHERE $__timeFilter(hour_start)",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "text": {
+          "titleSize": 16,
+          "valueSize": 30
+        }
+      },
+      "id": 26
+    },
+    {
+      "type": "stat",
+      "title": "Error events",
+      "description": "Events with severity ERROR or CRITICAL in the selected range.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "catalog"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 39,
+        "w": 4,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "catalog"
+          },
+          "rawSql": "SELECT coalesce(sum(error_count), 0) AS errors FROM obs_gold.fact_events_hourly WHERE $__timeFilter(hour_start)",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "text": {
+          "titleSize": 16,
+          "valueSize": 30
+        }
+      },
+      "id": 27
+    },
+    {
+      "type": "timeseries",
+      "title": "Events per hour by category",
+      "description": "Hourly events by category, all sources.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "catalog"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 39,
+        "w": 16,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "catalog"
+          },
+          "rawSql": "SELECT hour_start AS time, category AS metric, sum(event_count) AS value FROM obs_gold.fact_events_hourly WHERE $__timeFilter(hour_start) GROUP BY 1, 2 ORDER BY 1",
+          "format": "time_series",
+          "rawQuery": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 70,
+            "lineWidth": 1,
+            "stacking": {
+              "mode": "normal"
+            },
+            "axisSoftMin": 0
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "normal"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Probe"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "DoS"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "R2L"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "U2R"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "dark-red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "api_ok"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "api_error"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "id": 28
+    },
+    {
+      "type": "timeseries",
+      "title": "Error events per hour by source",
+      "description": "Hourly ERROR and CRITICAL events by source.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "catalog"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 45,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "catalog"
+          },
+          "rawSql": "SELECT hour_start AS time, source AS metric, sum(error_count) AS value FROM obs_gold.fact_events_hourly WHERE $__timeFilter(hour_start) GROUP BY 1, 2 ORDER BY 1",
+          "format": "time_series",
+          "rawQuery": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 70,
+            "lineWidth": 1,
+            "stacking": {
+              "mode": "normal"
+            },
+            "axisSoftMin": 0
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "id": 29
+    },
+    {
+      "type": "table",
+      "title": "By source and category",
+      "description": "Totals for the selected range.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "catalog"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 45,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "catalog"
+          },
+          "rawSql": "SELECT source, category, sum(event_count) AS \"events\", sum(error_count) AS \"errors\", round(100.0 * sum(error_count) / nullif(sum(event_count), 0), 1) AS \"error %\", sum(bytes_total) AS \"bytes\" FROM obs_gold.fact_events_hourly WHERE $__timeFilter(hour_start) GROUP BY 1, 2 ORDER BY 3 DESC",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "bytes"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {},
+      "id": 30
+    },
+    {
+      "type": "table",
+      "title": "Events by protocol and severity",
+      "description": "Indexed events within the selected event-time window. NSL-KDD source IPs are synthetic.",
+      "datasource": {
+        "type": "grafana-opensearch-datasource",
+        "uid": "phase2-opensearch"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-opensearch-datasource",
+            "uid": "phase2-opensearch"
+          },
+          "query": "*",
+          "queryType": "lucene",
+          "timeField": "event_time",
+          "metrics": [
+            {
+              "id": "1",
+              "type": "count"
+            }
+          ],
+          "bucketAggs": [
+            {
+              "id": "2",
+              "type": "terms",
+              "field": "protocol",
+              "settings": {
+                "size": "10",
+                "order": "desc",
+                "orderBy": "_count",
+                "min_doc_count": "1"
+              }
+            },
+            {
+              "id": "3",
+              "type": "terms",
+              "field": "severity",
+              "settings": {
+                "size": "10",
+                "order": "desc",
+                "orderBy": "_count",
+                "min_doc_count": "1"
+              }
+            }
+          ],
+          "format": "table"
+        }
+      ],
+      "id": 32,
+      "gridPos": {
+        "x": 0,
+        "y": 52,
+        "w": 12,
+        "h": 7
+      }
+    },
+    {
+      "type": "table",
+      "title": "Top 10 source IPs",
+      "description": "Indexed events within the selected event-time window. NSL-KDD source IPs are synthetic.",
+      "datasource": {
+        "type": "grafana-opensearch-datasource",
+        "uid": "phase2-opensearch"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-opensearch-datasource",
+            "uid": "phase2-opensearch"
+          },
+          "query": "*",
+          "queryType": "lucene",
+          "timeField": "event_time",
+          "metrics": [
+            {
+              "id": "1",
+              "type": "count"
+            }
+          ],
+          "bucketAggs": [
+            {
+              "id": "2",
+              "type": "terms",
+              "field": "src_ip",
+              "settings": {
+                "size": "10",
+                "order": "desc",
+                "orderBy": "_count",
+                "min_doc_count": "1"
+              }
+            }
+          ],
+          "format": "table"
+        }
+      ],
+      "id": 33,
+      "gridPos": {
+        "x": 12,
+        "y": 52,
+        "w": 12,
+        "h": 7
+      }
+    },
+    {
+      "type": "table",
+      "title": "Anomalous hours",
+      "description": "Flagged hours, newest first. The score is null until a source and category has 12 earlier hours.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "catalog"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 59,
+        "w": 24,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "catalog"
+          },
+          "rawSql": "SELECT to_char(hour_start AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI') AS \"hour (UTC)\", source, category, event_count AS \"events\", baseline AS \"baseline (24 h avg)\", anomaly_score AS \"score\" FROM obs_gold.events_hourly_scored WHERE is_anomaly AND $__timeFilter(hour_start) ORDER BY hour_start DESC LIMIT 50",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {},
+      "id": 31
+    },
+    {
+      "type": "row",
+      "title": "R4 \u00b7 Storage tier and cost",
+      "collapsed": false,
+      "panels": [],
+      "id": 34,
+      "gridPos": {
+        "x": 0,
+        "y": 64,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Estimated monthly cost",
+      "description": "Data in each tier times the tier's price per GB-month (tier_prices).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "catalog"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 65,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "catalog"
+          },
+          "rawSql": "SELECT coalesce((SELECT sum(s.gb * t.usd_per_gb_month) FROM (SELECT p.tier, coalesce(p.size_bytes, 0) / 1e9 AS gb FROM data_partitions p WHERE p.state <> 'DELETED') s JOIN tier_prices t USING (tier)), 0) AS usd",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "decimals": 4
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "text": {
+          "titleSize": 16,
+          "valueSize": 30
+        }
+      },
+      "id": 35
+    },
+    {
+      "type": "stat",
+      "title": "All-HOT cost",
+      "description": "The same data priced at the HOT rate. Conservative: COLD data is counted at its compressed Parquet size.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "catalog"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 65,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "catalog"
+          },
+          "rawSql": "SELECT coalesce((SELECT sum(s.gb) * (SELECT usd_per_gb_month FROM tier_prices WHERE tier = 'HOT') FROM (SELECT p.tier, coalesce(p.size_bytes, 0) / 1e9 AS gb FROM data_partitions p WHERE p.state <> 'DELETED') s), 0) AS usd",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "decimals": 4
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "text": {
+          "titleSize": 16,
+          "valueSize": 30
+        }
+      },
+      "id": 36
+    },
+    {
+      "type": "stat",
+      "title": "Savings",
+      "description": "Difference between keeping everything in HOT and the tiered layout.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "catalog"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 65,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "catalog"
+          },
+          "rawSql": "SELECT coalesce((SELECT sum(s.gb) * (SELECT usd_per_gb_month FROM tier_prices WHERE tier = 'HOT') FROM (SELECT p.tier, coalesce(p.size_bytes, 0) / 1e9 AS gb FROM data_partitions p WHERE p.state <> 'DELETED') s), 0) - coalesce((SELECT sum(s.gb * t.usd_per_gb_month) FROM (SELECT p.tier, coalesce(p.size_bytes, 0) / 1e9 AS gb FROM data_partitions p WHERE p.state <> 'DELETED') s JOIN tier_prices t USING (tier)), 0) AS usd",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 4
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "text": {
+          "titleSize": 16,
+          "valueSize": 30
+        }
+      },
+      "id": 37
+    },
+    {
+      "type": "stat",
+      "title": "Savings rate",
+      "description": "Savings as a share of the all-HOT cost.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "catalog"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 65,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "catalog"
+          },
+          "rawSql": "SELECT 100 * (1 - coalesce((SELECT sum(s.gb * t.usd_per_gb_month) FROM (SELECT p.tier, coalesce(p.size_bytes, 0) / 1e9 AS gb FROM data_partitions p WHERE p.state <> 'DELETED') s JOIN tier_prices t USING (tier)), 0) / nullif((SELECT sum(s.gb) * (SELECT usd_per_gb_month FROM tier_prices WHERE tier = 'HOT') FROM (SELECT p.tier, coalesce(p.size_bytes, 0) / 1e9 AS gb FROM data_partitions p WHERE p.state <> 'DELETED') s), 0)) AS pct",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "text": {
+          "titleSize": 16,
+          "valueSize": 30
+        }
+      },
+      "id": 38
+    },
+    {
+      "type": "bargauge",
+      "title": "Size by tier",
+      "description": "Bytes stored in each tier. HOT and WARM are index sizes; COLD is Parquet.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "catalog"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 69,
+        "w": 8,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "catalog"
+          },
+          "rawSql": "SELECT t.tier, coalesce(sum(p.size_bytes), 0) AS bytes FROM tier_prices t LEFT JOIN data_partitions p ON p.tier = t.tier AND p.state <> 'DELETED' GROUP BY t.tier ORDER BY array_position(ARRAY['HOT', 'WARM', 'COLD'], t.tier::text)",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "number"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "values": true,
+          "calcs": [],
+          "fields": ""
+        }
+      },
+      "id": 40
+    },
+    {
+      "type": "table",
+      "title": "By tier",
+      "description": "Partitions, size and estimated monthly cost per tier, with the price used.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "catalog"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 69,
+        "w": 16,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "catalog"
+          },
+          "rawSql": "SELECT t.tier, count(p.partition_id) AS \"partitions\", coalesce(sum(p.doc_count), 0) AS \"events\", coalesce(sum(p.size_bytes), 0) AS \"size\", coalesce(sum(p.size_bytes), 0) / 1e9 * t.usd_per_gb_month AS \"USD per month\", t.usd_per_gb_month AS \"USD per GB-month\", t.product AS \"priced as\" FROM tier_prices t LEFT JOIN data_partitions p ON p.tier = t.tier AND p.state <> 'DELETED' GROUP BY t.tier, t.usd_per_gb_month, t.product ORDER BY array_position(ARRAY['HOT', 'WARM', 'COLD'], t.tier::text)",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "size"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "USD per month"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currencyUSD"
+              },
+              {
+                "id": "decimals",
+                "value": 4
+              }
+            ]
+          }
+        ]
+      },
+      "options": {},
+      "id": 39
+    },
+    {
+      "type": "table",
+      "title": "Partitions",
+      "description": "Every partition in the catalog, newest first.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "catalog"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 75,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "catalog"
+          },
+          "rawSql": "SELECT to_char(bucket_start AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI') AS \"bucket (UTC)\", tier, state, doc_count AS \"events\", size_bytes AS \"size\", location FROM data_partitions ORDER BY bucket_start DESC",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "size"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "tier"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "HOT": {
+                        "color": "red"
+                      },
+                      "WARM": {
+                        "color": "orange"
+                      },
+                      "COLD": {
+                        "color": "blue"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {},
+      "id": 41
+    },
+    {
+      "type": "table",
+      "title": "Daily tier size, estimated monthly cost and all-HOT savings",
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "catalog"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 75,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "catalog"
+          },
+          "rawSql": "SELECT snapshot_day,tier,size_gb,monthly_usd,all_hot_usd,all_hot_usd-monthly_usd AS savings_usd FROM obs_gold.phase2_storage_daily WHERE $__timeFilter(snapshot_day::timestamp AT TIME ZONE 'UTC') ORDER BY snapshot_day DESC,tier",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {},
+      "id": 42
+    },
+    {
+      "type": "row",
+      "title": "R5 \u00b7 HOT vs COLD search performance",
+      "collapsed": false,
+      "panels": [],
+      "id": 43,
+      "gridPos": {
+        "x": 0,
+        "y": 82,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Search latency p95 \u00b7 Prometheus",
+      "description": "95th percentile time per tier, from router metrics. HOT is amber above 1 s and red above 2 s.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 83,
+        "w": 12,
+        "h": 7
       },
       "targets": [
         {
@@ -688,31 +1918,18 @@
       "id": 12
     },
     {
-      "type": "row",
-      "title": "Ingest and lifecycle",
-      "collapsed": false,
-      "gridPos": {
-        "x": 0,
-        "y": 22,
-        "w": 24,
-        "h": 1
-      },
-      "panels": [],
-      "id": 13
-    },
-    {
       "type": "timeseries",
-      "title": "Events loaded per hour by source",
-      "description": "Events indexed per hour, by source, from finished ingest batches.",
+      "title": "Search latency p95 \u00b7 query audit",
+      "description": "95th percentile time per tier per minute, from query_audit.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "catalog"
       },
       "gridPos": {
-        "x": 0,
-        "y": 23,
-        "w": 8,
-        "h": 8
+        "x": 12,
+        "y": 83,
+        "w": 12,
+        "h": 7
       },
       "targets": [
         {
@@ -721,7 +1938,7 @@
             "type": "grafana-postgresql-datasource",
             "uid": "catalog"
           },
-          "rawSql": "SELECT $__timeGroupAlias(b.finished_at, '1h', 0), s.source_name AS metric, sum(b.rows_loaded) AS value FROM ingest_batches b JOIN log_sources s USING (source_id) WHERE $__timeFilter(b.finished_at) GROUP BY 1, 2 ORDER BY 1",
+          "rawSql": "SELECT $__timeGroupAlias(q.requested_at, '1m', NULL), d.key AS metric, percentile_cont(0.95) WITHIN GROUP (ORDER BY d.value::numeric) AS value FROM query_audit q, jsonb_each_text(q.tier_durations) d WHERE $__timeFilter(q.requested_at) GROUP BY 1, 2 ORDER BY 1",
           "format": "time_series",
           "rawQuery": true,
           "editorMode": "code"
@@ -729,13 +1946,55 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "custom": {
-            "drawStyle": "bars",
-            "fillOpacity": 60
-          }
+          "unit": "ms"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "HOT"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "WARM"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "COLD"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
@@ -747,20 +2006,162 @@
           "mode": "multi"
         }
       },
-      "id": 14
+      "id": 44
     },
     {
       "type": "table",
-      "title": "Recent ingest batches",
-      "description": "Batch status per input file.",
+      "title": "Search time by tier",
+      "description": "Median (p50) and 95th-percentile (p95) search time per tier over the selected time range.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "catalog"
       },
       "gridPos": {
-        "x": 8,
-        "y": 23,
-        "w": 10,
+        "x": 0,
+        "y": 90,
+        "w": 16,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "catalog"
+          },
+          "rawSql": "SELECT d.key AS tier, count(*) AS \"searches\", percentile_cont(0.5) WITHIN GROUP (ORDER BY d.value::numeric) AS \"p50\", percentile_cont(0.95) WITHIN GROUP (ORDER BY d.value::numeric) AS \"p95\" FROM query_audit q, jsonb_each_text(q.tier_durations) d WHERE $__timeFilter(q.requested_at) GROUP BY 1 ORDER BY array_position(ARRAY['HOT', 'WARM', 'COLD'], d.key)",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "p50|p95"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {},
+      "id": 45
+    },
+    {
+      "type": "piechart",
+      "title": "Search results",
+      "description": "COMPLETE, PARTIAL (a tier failed or timed out) and FAILED searches in the selected range.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "catalog"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 90,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "catalog"
+          },
+          "rawSql": "SELECT status, count(*) AS searches FROM query_audit WHERE $__timeFilter(requested_at) GROUP BY status",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "COMPLETE"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "PARTIAL"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "FAILED"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "reduceOptions": {
+          "values": true,
+          "calcs": [],
+          "fields": ""
+        },
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "pieType": "donut",
+        "displayLabels": [
+          "value"
+        ]
+      },
+      "id": 46
+    },
+    {
+      "type": "table",
+      "title": "Benchmark latency by run, query type and tier",
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "catalog"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 97,
+        "w": 12,
         "h": 8
       },
       "targets": [
@@ -770,7 +2171,7 @@
             "type": "grafana-postgresql-datasource",
             "uid": "catalog"
           },
-          "rawSql": "SELECT batch_id AS \"batch\", file_name AS \"file\", status, rows_read AS \"read\", rows_loaded AS \"loaded\", rows_duplicate AS \"duplicate\", rows_rejected AS \"rejected\", extract(epoch FROM finished_at - started_at) AS \"seconds\" FROM ingest_batches ORDER BY batch_id DESC LIMIT 20",
+          "rawSql": "SELECT run_id,query_type,tier,data_gb_scanned,count(*) AS trials,percentile_cont(0.5) WITHIN GROUP(ORDER BY duration_ms) AS p50_ms,percentile_cont(0.95) WITHIN GROUP(ORDER BY duration_ms) AS p95_ms,percentile_cont(0.99) WITHIN GROUP(ORDER BY duration_ms) AS p99_ms FROM obs_gold.phase2_benchmark_trials WHERE $__timeFilter(measured_at) GROUP BY 1,2,3,4 ORDER BY 1,2,3,4",
           "format": "table",
           "rawQuery": true,
           "editorMode": "code"
@@ -781,7 +2182,531 @@
         "overrides": []
       },
       "options": {},
-      "id": 15
+      "id": 47
+    },
+    {
+      "type": "table",
+      "title": "Data size effect \u00b7 p95 milliseconds by measured GB scanned",
+      "description": "Compare like-for-like trials at different measured scan sizes.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "catalog"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 97,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "catalog"
+          },
+          "rawSql": "SELECT run_id,query_type,tier,data_gb_scanned,count(*) AS trials,percentile_cont(0.5) WITHIN GROUP(ORDER BY duration_ms) AS p50_ms,percentile_cont(0.95) WITHIN GROUP(ORDER BY duration_ms) AS p95_ms,percentile_cont(0.99) WITHIN GROUP(ORDER BY duration_ms) AS p99_ms FROM obs_gold.phase2_benchmark_trials WHERE $__timeFilter(measured_at) GROUP BY 1,2,3,4 ORDER BY data_gb_scanned,query_type,tier,run_id",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {},
+      "id": 48
+    },
+    {
+      "type": "table",
+      "title": "Recent live searches",
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "catalog"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 105,
+        "w": 24,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "catalog"
+          },
+          "rawSql": "SELECT requested_at,query_text,tiers,duration_ms,status FROM query_audit WHERE $__timeFilter(requested_at) ORDER BY requested_at DESC LIMIT 100",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {},
+      "id": 49
+    },
+    {
+      "type": "row",
+      "title": "R6 \u00b7 Data quality scorecard",
+      "collapsed": false,
+      "panels": [],
+      "id": 50,
+      "gridPos": {
+        "x": 0,
+        "y": 111,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Latest batch ID",
+      "description": "Counts and rejection percentage for the most recently completed ingestion batch.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "catalog"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 112,
+        "w": 4,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "catalog"
+          },
+          "rawSql": "SELECT batch_id AS \"Latest batch ID\"\nFROM ingest_batches\nWHERE finished_at IS NOT NULL\nORDER BY finished_at DESC, batch_id DESC\nLIMIT 1",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "wideLayout": false,
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "justifyMode": "center",
+        "text": {
+          "valueSize": 32
+        }
+      },
+      "id": 18
+    },
+    {
+      "type": "stat",
+      "title": "Rows read",
+      "description": "Counts and rejection percentage for the most recently completed ingestion batch.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "catalog"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 112,
+        "w": 4,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "catalog"
+          },
+          "rawSql": "SELECT rows_read AS \"Rows read\"\nFROM ingest_batches\nWHERE finished_at IS NOT NULL\nORDER BY finished_at DESC, batch_id DESC\nLIMIT 1",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "wideLayout": false,
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "justifyMode": "center",
+        "text": {
+          "valueSize": 32
+        }
+      },
+      "id": 59
+    },
+    {
+      "type": "stat",
+      "title": "Rows loaded",
+      "description": "Counts and rejection percentage for the most recently completed ingestion batch.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "catalog"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 112,
+        "w": 4,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "catalog"
+          },
+          "rawSql": "SELECT rows_loaded AS \"Rows loaded\"\nFROM ingest_batches\nWHERE finished_at IS NOT NULL\nORDER BY finished_at DESC, batch_id DESC\nLIMIT 1",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "wideLayout": false,
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "justifyMode": "center",
+        "text": {
+          "valueSize": 32
+        }
+      },
+      "id": 60
+    },
+    {
+      "type": "stat",
+      "title": "Rejected",
+      "description": "Counts and rejection percentage for the most recently completed ingestion batch.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "catalog"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 112,
+        "w": 4,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "catalog"
+          },
+          "rawSql": "SELECT rows_rejected AS \"Rejected\"\nFROM ingest_batches\nWHERE finished_at IS NOT NULL\nORDER BY finished_at DESC, batch_id DESC\nLIMIT 1",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Rejected"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "wideLayout": false,
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "justifyMode": "center",
+        "text": {
+          "valueSize": 32
+        }
+      },
+      "id": 61
+    },
+    {
+      "type": "stat",
+      "title": "Duplicates",
+      "description": "Counts and rejection percentage for the most recently completed ingestion batch.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "catalog"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 112,
+        "w": 4,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "catalog"
+          },
+          "rawSql": "SELECT rows_duplicate AS \"Duplicates\"\nFROM ingest_batches\nWHERE finished_at IS NOT NULL\nORDER BY finished_at DESC, batch_id DESC\nLIMIT 1",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Duplicates"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "wideLayout": false,
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "justifyMode": "center",
+        "text": {
+          "valueSize": 32
+        }
+      },
+      "id": 62
+    },
+    {
+      "type": "stat",
+      "title": "Rejection rate",
+      "description": "Counts and rejection percentage for the most recently completed ingestion batch.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "catalog"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 112,
+        "w": 4,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "catalog"
+          },
+          "rawSql": "SELECT ROUND(100.0 * rows_rejected / NULLIF(rows_read, 0), 2) AS \"Rejection rate\"\nFROM ingest_batches\nWHERE finished_at IS NOT NULL\nORDER BY finished_at DESC, batch_id DESC\nLIMIT 1",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Rejection rate"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 0.01
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "wideLayout": false,
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "justifyMode": "center",
+        "text": {
+          "valueSize": 32
+        }
+      },
+      "id": 63
     },
     {
       "type": "barchart",
@@ -792,10 +2717,10 @@
         "uid": "catalog"
       },
       "gridPos": {
-        "x": 18,
-        "y": 23,
-        "w": 6,
-        "h": 8
+        "x": 0,
+        "y": 118,
+        "w": 14,
+        "h": 7
       },
       "targets": [
         {
@@ -825,6 +2750,121 @@
     },
     {
       "type": "table",
+      "title": "Batch count by status",
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "catalog"
+      },
+      "gridPos": {
+        "x": 14,
+        "y": 118,
+        "w": 10,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "catalog"
+          },
+          "rawSql": "SELECT status,count(*) AS batches FROM ingest_batches WHERE $__timeFilter(started_at) GROUP BY status",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {},
+      "id": 51
+    },
+    {
+      "type": "table",
+      "title": "Recent ingest batches",
+      "description": "Batch status per input file.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "catalog"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 125,
+        "w": 14,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "catalog"
+          },
+          "rawSql": "SELECT batch_id AS \"batch\", file_name AS \"file\", status, rows_read AS \"read\", rows_loaded AS \"loaded\", rows_duplicate AS \"duplicate\", rows_rejected AS \"rejected\", extract(epoch FROM finished_at - started_at) AS \"seconds\" FROM ingest_batches ORDER BY batch_id DESC LIMIT 20",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {},
+      "id": 15
+    },
+    {
+      "type": "table",
+      "title": "Recorded failures by batch and validation reason",
+      "description": "Covers rules that emit a rejected record.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "catalog"
+      },
+      "gridPos": {
+        "x": 14,
+        "y": 125,
+        "w": 10,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "catalog"
+          },
+          "rawSql": "SELECT batch_id,reason,count(*) AS rejected_records FROM rejected_records WHERE $__timeFilter(rejected_at) GROUP BY 1,2 ORDER BY 1 DESC,3 DESC",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {},
+      "id": 52
+    },
+    {
+      "type": "row",
+      "title": "R7 \u00b7 DLM migration audit",
+      "collapsed": false,
+      "panels": [],
+      "id": 53,
+      "gridPos": {
+        "x": 0,
+        "y": 132,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "table",
       "title": "Migration jobs",
       "description": "Recent jobs with duration, retries and the last error.",
       "datasource": {
@@ -833,9 +2873,9 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 31,
-        "w": 24,
-        "h": 9
+        "y": 133,
+        "w": 13,
+        "h": 8
       },
       "targets": [
         {
@@ -887,6 +2927,193 @@
       },
       "options": {},
       "id": 17
+    },
+    {
+      "type": "table",
+      "title": "Migration duration and verified copy volume by completion day",
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "catalog"
+      },
+      "gridPos": {
+        "x": 13,
+        "y": 133,
+        "w": 11,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "catalog"
+          },
+          "rawSql": "SELECT (finished_at AT TIME ZONE 'UTC')::date AS day,job_type,count(*) AS completed_jobs,round(avg(extract(epoch FROM finished_at-started_at)),2) AS avg_seconds,sum(dst_count) FILTER(WHERE job_type='WARM_TO_COLD' AND dst_count=src_count AND dst_fingerprint=src_fingerprint) AS verified_copy_rows FROM migration_jobs WHERE status='DONE' AND $__timeFilter(finished_at) GROUP BY 1,2 ORDER BY 1 DESC,2",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {},
+      "id": 54
+    },
+    {
+      "type": "table",
+      "title": "Failures, rollback state and integrity checks",
+      "description": "Status reflects the current job state. NULL integrity means evidence is incomplete.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "catalog"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 141,
+        "w": 24,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "catalog"
+          },
+          "rawSql": "SELECT job_id,partition_id,job_type,status,attempt,started_at,finished_at,src_count,dst_count,src_fingerprint,dst_fingerprint,(src_count=dst_count AND src_fingerprint=dst_fingerprint) AS integrity_match,error_msg FROM migration_jobs WHERE $__timeFilter(created_at) ORDER BY job_id DESC",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {},
+      "id": 55
+    },
+    {
+      "type": "row",
+      "title": "R8 \u00b7 Anomaly and rising-error alerts",
+      "collapsed": false,
+      "panels": [],
+      "id": 56,
+      "gridPos": {
+        "x": 0,
+        "y": 147,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "table",
+      "title": "Event-rate anomalies above threshold",
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "catalog"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 148,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "catalog"
+          },
+          "rawSql": "SELECT hour_start,source,category,event_count,baseline,anomaly_score FROM obs_gold.events_hourly_scored WHERE $__timeFilter(hour_start) AND abs(anomaly_score)>=${z_threshold:raw} AND greatest(event_count,baseline)>=100 ORDER BY hour_start DESC",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {},
+      "id": 57
+    },
+    {
+      "type": "table",
+      "title": "Rolling error-rate slope \u00b7 percentage points per hour",
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "catalog"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 148,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "catalog"
+          },
+          "rawSql": "WITH hours AS (SELECT hour_start,source,100.0*sum(error_count)/nullif(sum(event_count),0) AS pct FROM obs_gold.fact_events_hourly WHERE hour_start >= $__timeFrom()::timestamptz - interval '5 hours' AND hour_start <= $__timeTo() GROUP BY 1,2), slopes AS (SELECT *,count(pct) OVER w AS observations,regr_slope(pct::float8,extract(epoch FROM hour_start)::float8/3600) OVER w AS pp_per_hour FROM hours WINDOW w AS (PARTITION BY source ORDER BY hour_start RANGE BETWEEN interval '5 hours' PRECEDING AND CURRENT ROW)) SELECT hour_start,source,pct,pp_per_hour,pp_per_hour>0 AS rising FROM slopes WHERE observations>=3 AND $__timeFilter(hour_start) ORDER BY hour_start DESC,source",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {},
+      "id": 58
     }
-  ]
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "z_threshold",
+        "label": "Anomaly threshold (standard deviations)",
+        "type": "custom",
+        "query": "2,3,4,5",
+        "current": {
+          "text": "3",
+          "value": "3"
+        },
+        "options": [
+          {
+            "text": "2",
+            "value": "2",
+            "selected": false
+          },
+          {
+            "text": "3",
+            "value": "3",
+            "selected": true
+          },
+          {
+            "text": "4",
+            "value": "4",
+            "selected": false
+          },
+          {
+            "text": "5",
+            "value": "5",
+            "selected": false
+          }
+        ],
+        "multi": false,
+        "includeAll": false
+      }
+    ]
+  }
 }

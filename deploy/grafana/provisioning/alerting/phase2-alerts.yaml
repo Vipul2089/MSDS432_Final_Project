@@ -1,0 +1,185 @@
+{
+  "apiVersion": 1,
+  "groups": [
+    {
+      "orgId": 1,
+      "name": "Phase 2 signals",
+      "folder": "Observability Fabric",
+      "interval": "5m",
+      "rules": [
+        {
+          "uid": "phase2-event-anomaly",
+          "title": "Event volume anomaly",
+          "condition": "C",
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": {
+                "to": 0,
+                "from": 21600
+              },
+              "datasourceUid": "catalog",
+              "model": {
+                "refId": "A",
+                "rawSql": "SELECT now() AS time, max(CASE WHEN is_anomaly THEN 1 ELSE 0 END)::float8 AS value FROM obs_gold.events_hourly_scored WHERE hour_start>=date_trunc('hour',now())-interval '1 hour' AND anomaly_score IS NOT NULL",
+                "format": "time_series",
+                "rawQuery": true,
+                "datasource": {
+                  "type": "grafana-postgresql-datasource",
+                  "uid": "catalog"
+                }
+              }
+            },
+            {
+              "refId": "B",
+              "relativeTimeRange": {
+                "to": 0,
+                "from": 21600
+              },
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "B",
+                "type": "reduce",
+                "expression": "A",
+                "reducer": "last",
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                }
+              }
+            },
+            {
+              "refId": "C",
+              "relativeTimeRange": {
+                "to": 0,
+                "from": 21600
+              },
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "B",
+                "conditions": [
+                  {
+                    "type": "query",
+                    "evaluator": {
+                      "type": "gt",
+                      "params": [
+                        0
+                      ]
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "reducer": {
+                      "type": "last",
+                      "params": []
+                    },
+                    "query": {
+                      "params": [
+                        "C"
+                      ]
+                    }
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                }
+              }
+            }
+          ],
+          "noDataState": "NoData",
+          "execErrState": "Error",
+          "for": "0s"
+        },
+        {
+          "uid": "phase2-error-trend",
+          "title": "Rising error share",
+          "condition": "C",
+          "data": [
+            {
+              "refId": "A",
+              "relativeTimeRange": {
+                "to": 0,
+                "from": 21600
+              },
+              "datasourceUid": "catalog",
+              "model": {
+                "refId": "A",
+                "rawSql": "WITH h AS (SELECT source,hour_start,100.0*sum(error_count)/nullif(sum(event_count),0) pct FROM obs_gold.fact_events_hourly WHERE hour_start>=date_trunc('hour',now())-interval '6 hours' AND hour_start<date_trunc('hour',now()) GROUP BY 1,2), s AS (SELECT source,regr_slope(pct::float8,extract(epoch FROM hour_start)::float8/3600) AS slope FROM h GROUP BY source HAVING count(pct)>=3) SELECT now() AS time,max(slope)::float8 AS value FROM s",
+                "format": "time_series",
+                "rawQuery": true,
+                "datasource": {
+                  "type": "grafana-postgresql-datasource",
+                  "uid": "catalog"
+                }
+              }
+            },
+            {
+              "refId": "B",
+              "relativeTimeRange": {
+                "to": 0,
+                "from": 21600
+              },
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "B",
+                "type": "reduce",
+                "expression": "A",
+                "reducer": "last",
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                }
+              }
+            },
+            {
+              "refId": "C",
+              "relativeTimeRange": {
+                "to": 0,
+                "from": 21600
+              },
+              "datasourceUid": "__expr__",
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "B",
+                "conditions": [
+                  {
+                    "type": "query",
+                    "evaluator": {
+                      "type": "gt",
+                      "params": [
+                        0
+                      ]
+                    },
+                    "operator": {
+                      "type": "and"
+                    },
+                    "reducer": {
+                      "type": "last",
+                      "params": []
+                    },
+                    "query": {
+                      "params": [
+                        "C"
+                      ]
+                    }
+                  }
+                ],
+                "datasource": {
+                  "type": "__expr__",
+                  "uid": "__expr__"
+                }
+              }
+            }
+          ],
+          "noDataState": "NoData",
+          "execErrState": "Error",
+          "for": "0s"
+        }
+      ]
+    }
+  ]
+}

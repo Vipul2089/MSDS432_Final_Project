@@ -1,0 +1,12 @@
+apiVersion: 1
+datasources:
+  - name: Phase 2 OpenSearch
+    uid: phase2-opensearch
+    type: grafana-opensearch-datasource
+    access: proxy
+    url: http://opensearch:9200
+    jsonData:
+      database: 'logs-*'
+      flavor: opensearch
+      version: '3.10.1'
+      timeField: event_time

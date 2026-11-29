@@ -151,6 +151,7 @@ services:
   grafana:
     image: grafana/grafana:13.3.2
     environment:
+      GF_PLUGINS_PREINSTALL_SYNC: grafana-opensearch-datasource
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
       GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/system-health.json
       GF_AUTH_ANONYMOUS_ENABLED: "true" # read-only viewing for the local demo; editing needs the admin login
