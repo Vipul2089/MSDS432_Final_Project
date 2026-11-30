@@ -61,10 +61,7 @@ done
 
 cat <<TXT
 
-Dashboards (no login needed to view):
-  System health        $GRAFANA/d/obs-system-health
-  Storage and search   $GRAFANA/d/obs-storage-search
-  Security events      $GRAFANA/d/obs-security-events
+Dashboard (no login needed to view): $GRAFANA/d/obs-system-health
 
 Next steps for the demo:
   make test-failure-dlm-crash        kill dlm during a WARM to COLD move while searches run

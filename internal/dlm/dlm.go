@@ -137,6 +137,9 @@ func (s *Service) plan(ctx context.Context) {
 
 	s.refreshOpenStats(ctx)
 	s.rollup(ctx)
+	if err := s.cat.SaveStorageSnapshot(ctx); err != nil {
+		s.log.Warn("save storage snapshot", "err", err)
+	}
 
 	n, err := s.cat.PlanJobs(ctx)
 	if err != nil {

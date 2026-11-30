@@ -3,12 +3,12 @@
   "groups": [
     {
       "orgId": 1,
-      "name": "Phase 2 signals",
+      "name": "Event alerts",
       "folder": "Observability Fabric",
       "interval": "5m",
       "rules": [
         {
-          "uid": "phase2-event-anomaly",
+          "uid": "event-volume-anomaly",
           "title": "Event volume anomaly",
           "condition": "C",
           "data": [
@@ -94,7 +94,7 @@
           "for": "0s"
         },
         {
-          "uid": "phase2-error-trend",
+          "uid": "rising-error-share",
           "title": "Rising error share",
           "condition": "C",
           "data": [
@@ -180,6 +180,16 @@
           "for": "0s"
         }
       ]
+    }
+  ],
+  "deleteRules": [
+    {
+      "orgId": 1,
+      "uid": "phase2-event-anomaly"
+    },
+    {
+      "orgId": 1,
+      "uid": "phase2-error-trend"
     }
   ]
 }

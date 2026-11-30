@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Document ID | LLD-001 |
-| Version | 1.8 |
+| Version | 1.9 |
 | Status | Baselined |
 | Authors | Group 6: Gajendra Tiwari, Thiru Narayanasamy, Vipul Shukla |
 | Approved by | Gajendra Tiwari |
@@ -404,6 +404,13 @@ not flagged.
 
 Storage cost per tier (RPT-04) is computed when the dashboard is read, from
 `data_partitions.size_bytes` and `tier_prices` ([§5.1](#51-obs_meta)).
+
+Migration `0005` adds two reporting tables:
+
+| Table | Primary key | Content |
+| --- | --- | --- |
+| `storage_daily` | (`snapshot_day`, `tier`) | Size in GB, estimated monthly cost, and the same data priced at the HOT rate. `dlm` upserts today's rows every plan cycle, which gives the daily history ADR-0014 lists as missing |
+| `benchmark_trials` | (`run_id`, `query_id`, `tier`) | One timed search per row: query type, GB scanned, duration; `query_id` references `query_audit`. Filled by the hot versus cold benchmark ([§10.3](#103-hot-versus-cold-benchmark)) |
 
 ## 6. Service design
 
@@ -809,20 +816,32 @@ startupProbe:
 
 ### 8.1 Dashboards
 
-Grafana loads three dashboards from `deploy/grafana/dashboards` at start-up.
-They cover the reports in [SRS-001 §5](requirements.md#5-reports):
+Grafana loads one dashboard, `deploy/grafana/dashboards/system-health.json`
+(UID `obs-system-health`), at start-up. Its sections cover the reports in
+[SRS-001 §5](requirements.md#5-reports):
 
-| Report | Dashboard | Panels | Source |
-| --- | --- | --- | --- |
-| RPT-01 System health | System health | Services, ingest rate, reject rate, DLM status, failed jobs, ingest and search throughput, CPU and memory by service, search time p95 by tier | Prometheus; `migration_jobs` |
-| RPT-02 Data volume and quality | System health | Events loaded per hour by source, recent ingest batches, rejected records by reason | `ingest_batches`, `rejected_records` |
-| RPT-03 Security events and anomalies | Security events | Events, error events, error share, anomalous hours, events per hour by category, error events per hour by source, totals by source and category, anomalous-hours table | `obs_gold.fact_events_hourly`, `obs_gold.events_hourly_scored` |
-| RPT-04 Storage tier and cost | Storage and search | Estimated monthly cost, all-HOT cost, savings, savings rate, by-tier table, size by tier, partitions | `data_partitions`, `tier_prices` |
-| RPT-05 Search performance | Storage and search | Search time p95 by tier over time, p50 and p95 by tier, search results by status | `query_audit` |
-| RPT-06 Lifecycle audit | System health | Migration jobs table, failed jobs | `migration_jobs` |
+| Report | Dashboard section | Source |
+| --- | --- | --- |
+| RPT-01 System health | Real-time system status and health | Prometheus; `migration_jobs`, `obs_gold.fact_events_hourly` |
+| RPT-02 Data volume and quality | Log volume and ingest throughput; Data quality scorecard | `ingest_batches`, `rejected_records` |
+| RPT-03 Security events and anomalies | Security and threat event summary; Anomaly and rising-error alerts | `obs_gold.fact_events_hourly`, `obs_gold.events_hourly_scored`; OpenSearch for protocol and source-IP panels |
+| RPT-04 Storage tier and cost | Storage tier and cost | `data_partitions`, `tier_prices`, `obs_gold.storage_daily` |
+| RPT-05 Search performance | HOT vs COLD search performance | Prometheus; `query_audit`, `obs_gold.benchmark_trials` |
+| RPT-06 Lifecycle audit | DLM migration audit | `migration_jobs`, `data_partitions` |
 
 CPU and memory come from each Go service's process metrics
 (`process_cpu_seconds_total`, `process_resident_memory_bytes`).
+
+Data sources and alerts are provisioned from `deploy/grafana/provisioning`:
+
+- **Data sources:** Prometheus, the PostgreSQL catalog, and OpenSearch
+  (`logs-*`) through the `grafana-opensearch-datasource` plugin. Grafana
+  downloads the plugin on its first start after `make clean`. OpenSearch
+  panels cover HOT and WARM only.
+- **Alert rules**, evaluated every 5 minutes: *Event volume anomaly* (an
+  hour in `events_hourly_scored` is flagged) and *Rising error share* (the
+  error share per source is rising over the last 6 hours). No contact point
+  is configured, so alerts are shown in Grafana only.
 
 ## 9. Error handling and logging
 
@@ -926,3 +945,4 @@ Go garbage-collection pause time (`go_gc_duration_seconds`) (SQ-2).
 | 1.6 | 2026-11-27 | Group 6 | Code-structure tree matches the repository (§2); resource profiles use process metrics instead of cAdvisor (§10.4) |
 | 1.7 | 2026-11-27 | Group 6 | §7.1 lists only the variables the code reads; ingest bulk, flush and record limits are fixed constants; GKE-only variables marked as planned (§4.3, §7.1) |
 | 1.8 | 2026-11-27 | Group 6 | `DLM_DUCKDB_MEMORY` and `ROUTER_DUCKDB_MEMORY`; Compose passes service settings, host ports and OpenSearch memory from `.env` (§7.1) |
+| 1.9 | 2026-11-30 | Group 6 | One dashboard with eight sections, OpenSearch data source and two alert rules (§8.1); `storage_daily` and `benchmark_trials` tables (§5.2) |

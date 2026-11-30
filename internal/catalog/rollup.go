@@ -67,3 +67,20 @@ func (c *Catalog) SaveRollup(ctx context.Context, p Partition, counts []HourlyCo
 	}
 	return tx.Commit(ctx)
 }
+
+// SaveStorageSnapshot records today's size and estimated cost per tier in
+// obs_gold.storage_daily, replacing any earlier snapshot from today.
+func (c *Catalog) SaveStorageSnapshot(ctx context.Context) error {
+	_, err := c.db.Exec(ctx,
+		`INSERT INTO obs_gold.storage_daily (snapshot_day, tier, size_gb, monthly_usd, all_hot_usd)
+		 SELECT (now() AT TIME ZONE 'UTC')::date, t.tier,
+		        round(coalesce(sum(p.size_bytes), 0) / 1e9, 3),
+		        round(coalesce(sum(p.size_bytes), 0) / 1e9 * t.usd_per_gb_month, 4),
+		        round(coalesce(sum(p.size_bytes), 0) / 1e9 * (SELECT usd_per_gb_month FROM tier_prices WHERE tier = 'HOT'), 4)
+		   FROM tier_prices t
+		   LEFT JOIN data_partitions p ON p.tier = t.tier AND p.state <> 'DELETED'
+		  GROUP BY t.tier, t.usd_per_gb_month
+		 ON CONFLICT (snapshot_day, tier) DO UPDATE
+		    SET size_gb = excluded.size_gb, monthly_usd = excluded.monthly_usd, all_hot_usd = excluded.all_hot_usd`)
+	return err
+}

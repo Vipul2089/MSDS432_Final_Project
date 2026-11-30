@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Document ID | SRS-001 |
-| Version | 1.2 |
+| Version | 1.3 |
 | Status | Baselined |
 | Authors | Group 6: Gajendra Tiwari, Thiru Narayanasamy, Vipul Shukla |
 | Approved by | Gajendra Tiwari |
@@ -106,8 +106,8 @@ numbers. Measurements at M5 confirm or revise them.
 | RPT-01 | System health | Service up or down, ingest rate, reject rate, container CPU and memory, failed DLM jobs | 10 s | Prometheus |
 | RPT-02 | Data volume and quality | Events per hour by source, rejected records by reason, batch status | 1 min | `obs_meta.ingest_batches`, `obs_meta.rejected_records`, `obs_gold.fact_events_hourly` |
 | RPT-03 | Security events and anomalies | Events by source and category, error counts, anomaly-flagged hours | 1 min | `obs_gold.fact_events_hourly` |
-| RPT-04 | Storage tier and cost | Partitions, GB, and estimated monthly cost per tier; savings against keeping everything in HOT | 5 min | `obs_meta.data_partitions`, `obs_meta.tier_prices` |
-| RPT-05 | Search performance | p50 and p95 search latency by tier; partial results | 1 min | `obs_meta.query_audit` |
+| RPT-04 | Storage tier and cost | Partitions, GB, and estimated monthly cost per tier; savings against keeping everything in HOT | 5 min | `obs_meta.data_partitions`, `obs_meta.tier_prices`, `obs_gold.storage_daily` |
+| RPT-05 | Search performance | p50 and p95 search latency by tier; partial results | 1 min | `obs_meta.query_audit`, `obs_gold.benchmark_trials` |
 | RPT-06 | Lifecycle audit | Migration jobs by type and status, durations, failures, retries | 1 min | `obs_meta.migration_jobs` |
 
 RPT-04 provides the business metrics required by Phase 1. RPT-01 and RPT-05
@@ -141,3 +141,4 @@ provide the performance metrics.
 | 1.0 | 2026-11-09 | Group 6 | Baseline: data sources NSL-KDD and CloudTrail; HOT, WARM, and COLD tiers; anomaly flag only; GKE as a stretch goal |
 | 1.1 | 2026-11-27 | Group 6 | Added §1.4, which points to the glossary for identifiers and abbreviations |
 | 1.2 | 2026-11-27 | Group 6 | RPT-04 data source: cost is computed from `data_partitions` and `tier_prices` (ADR-0014) |
+| 1.3 | 2026-11-30 | Group 6 | RPT-04 and RPT-05 data sources include the daily storage and benchmark tables |

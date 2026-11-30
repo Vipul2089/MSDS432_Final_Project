@@ -157,24 +157,37 @@ A partition older than `retain_for` gets a `DELETE` job instead. It is marked
 `DELETED` in the catalog, so searches stop reading it at once, and its index
 or COLD files are removed after `purge_grace`.
 
-### Dashboards
+### Dashboard
 
-Grafana opens on the system health dashboard. The dashboards are kept as code
-in `deploy/grafana/dashboards` and loaded when Grafana starts. Together they
-cover the [reports in the requirements](docs/design/requirements.md#5-reports).
+Grafana opens on the [Observability Fabric dashboard](http://localhost:3000/d/obs-system-health).
+It is kept as code in `deploy/grafana/dashboards` and loaded when Grafana
+starts, and it covers the
+[reports in the requirements](docs/design/requirements.md#5-reports) in eight
+sections:
 
-| Dashboard | Shows |
+| Section | Shows |
 | --- | --- |
-| [System health](http://localhost:3000/d/obs-system-health) | Services up, ingest and reject rate, CPU and memory per service, search time, ingest batches, rejected records, migration jobs |
-| [Storage and search](http://localhost:3000/d/obs-storage-search) | Partitions, size and monthly cost per tier, savings against keeping everything in HOT, median and 95th-percentile search time by tier, partial results |
-| [Security events](http://localhost:3000/d/obs-security-events) | Events per hour by category, error events by source, totals by source and category, anomaly-flagged hours |
+| Real-time system status and health | Services up, lifecycle service, failed jobs, ingest and reject rate, error share, CPU and memory per service, restarts |
+| Log volume and ingest throughput | Events per hour by source, rejected rows per batch, events and MB per second by source |
+| Security and threat event summary | Events and errors by source and category, events by protocol and severity, top 10 source IPs, anomalous hours |
+| Storage tier and cost | Monthly cost per tier, savings against keeping everything in HOT, partitions, daily size and cost history |
+| HOT vs COLD search performance | Search time by tier, search results by status, benchmark results, recent searches |
+| Data quality scorecard | Latest batch, rows read, loaded, rejected and duplicated, rejections by reason |
+| DLM migration audit | Migration jobs, durations, failures, rollbacks and integrity checks |
+| Anomaly and rising-error alerts | Hours above an adjustable anomaly threshold, error-rate trend per source |
 
-The security dashboard reads hourly counts that dlm writes to
+Security panels read hourly counts that dlm writes to
 `obs_gold.fact_events_hourly` while partitions are still in OpenSearch
 ([decision record](docs/adr/0014-hourly-rollups-in-dlm.md)). An hour is flagged as
 an anomaly when its count is at least three standard deviations from the
 previous 24 hours of the same source and category, so flags appear only once
-there are at least 13 hours of data.
+there are at least 13 hours of data. The protocol and source-IP panels query
+OpenSearch directly, so they cover HOT and WARM data only.
+
+Two Grafana alert rules, "Event volume anomaly" and "Rising error share", are
+checked every 5 minutes and shown under Alerting in Grafana; no notifications
+are sent. Grafana downloads its OpenSearch plugin the first time it starts
+after `make clean`, so that start needs internet access.
 
 Costs use the prices in the `tier_prices` table: approximate Google Cloud list
 prices for us-central1 (SSD persistent disk for HOT, standard persistent disk

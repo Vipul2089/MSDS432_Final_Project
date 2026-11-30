@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Document ID | GUIDE-001 |
-| Version | 1.2 |
+| Version | 1.3 |
 | Status | Current |
 | Audience | Team members, reviewers, and presentation viewers new to the system |
 | Date | 2026-11-27 |
@@ -341,8 +341,8 @@ The router searches all the needed tiers at the same time.
   data is still in OpenSearch; unusual spikes are worked out from those totals.
 - Prometheus collects CPU, memory, and other health numbers from every
   service every few seconds.
-- Grafana shows both on three dashboards: system health, storage and search,
-  and security events.
+- Grafana shows both on one dashboard with eight sections, from system health
+  to storage cost, search speed, data quality and alerts.
 
 ## 6. Detailed example
 
@@ -536,3 +536,4 @@ after the restart.
 | 1.0 | 2026-11-11 | Group 6 | First version |
 | 1.1 | 2026-11-11 | Group 6 | Added section 3 on the NSL-KDD and CloudTrail datasets, and references |
 | 1.2 | 2026-11-27 | Group 6 | Matches the built system: `dlm` keeps the hourly totals (no `aggregator`), three dashboards; Prometheus without cAdvisor; internal identifiers replaced with plain words |
+| 1.3 | 2026-11-30 | Group 6 | One dashboard with eight sections |

@@ -1,7 +1,7 @@
 {
   "uid": "obs-system-health",
-  "title": "Observability Fabric: system health",
-  "description": "Service status, throughput, resources, ingest batches and lifecycle jobs.",
+  "title": "Observability Fabric",
+  "description": "System status, log volume, security events, storage and cost, search performance, data quality, lifecycle jobs and alerts.",
   "tags": [
     "obsfabric"
   ],
@@ -16,7 +16,7 @@
   "panels": [
     {
       "type": "row",
-      "title": "R1 \u00b7 Real-time system status and health",
+      "title": "Real-time system status and health",
       "collapsed": false,
       "panels": [],
       "id": 19,
@@ -656,7 +656,7 @@
     },
     {
       "type": "row",
-      "title": "R2 \u00b7 Log volume and ingest throughput",
+      "title": "Log volume and ingest throughput",
       "collapsed": false,
       "panels": [],
       "id": 22,
@@ -786,7 +786,7 @@
     },
     {
       "type": "row",
-      "title": "R3 \u00b7 Security and threat event summary",
+      "title": "Security and threat event summary",
       "collapsed": false,
       "panels": [],
       "id": 25,
@@ -1165,17 +1165,17 @@
     {
       "type": "table",
       "title": "Events by protocol and severity",
-      "description": "Indexed events within the selected event-time window. NSL-KDD source IPs are synthetic.",
+      "description": "Indexed events within the selected event-time window. NSL-KDD source IPs are synthetic. Reads OpenSearch directly, so it covers HOT and WARM data only.",
       "datasource": {
         "type": "grafana-opensearch-datasource",
-        "uid": "phase2-opensearch"
+        "uid": "opensearch"
       },
       "targets": [
         {
           "refId": "A",
           "datasource": {
             "type": "grafana-opensearch-datasource",
-            "uid": "phase2-opensearch"
+            "uid": "opensearch"
           },
           "query": "*",
           "queryType": "lucene",
@@ -1224,17 +1224,17 @@
     {
       "type": "table",
       "title": "Top 10 source IPs",
-      "description": "Indexed events within the selected event-time window. NSL-KDD source IPs are synthetic.",
+      "description": "Indexed events within the selected event-time window. NSL-KDD source IPs are synthetic. Reads OpenSearch directly, so it covers HOT and WARM data only.",
       "datasource": {
         "type": "grafana-opensearch-datasource",
-        "uid": "phase2-opensearch"
+        "uid": "opensearch"
       },
       "targets": [
         {
           "refId": "A",
           "datasource": {
             "type": "grafana-opensearch-datasource",
-            "uid": "phase2-opensearch"
+            "uid": "opensearch"
           },
           "query": "*",
           "queryType": "lucene",
@@ -1305,7 +1305,7 @@
     },
     {
       "type": "row",
-      "title": "R4 \u00b7 Storage tier and cost",
+      "title": "Storage tier and cost",
       "collapsed": false,
       "panels": [],
       "id": 34,
@@ -1776,7 +1776,7 @@
             "type": "grafana-postgresql-datasource",
             "uid": "catalog"
           },
-          "rawSql": "SELECT snapshot_day,tier,size_gb,monthly_usd,all_hot_usd,all_hot_usd-monthly_usd AS savings_usd FROM obs_gold.phase2_storage_daily WHERE $__timeFilter(snapshot_day::timestamp AT TIME ZONE 'UTC') ORDER BY snapshot_day DESC,tier",
+          "rawSql": "SELECT snapshot_day,tier,size_gb,monthly_usd,all_hot_usd,all_hot_usd-monthly_usd AS savings_usd FROM obs_gold.storage_daily WHERE snapshot_day BETWEEN $__timeFrom()::date AND $__timeTo()::date ORDER BY snapshot_day DESC,tier",
           "format": "table",
           "rawQuery": true,
           "editorMode": "code"
@@ -1791,7 +1791,7 @@
     },
     {
       "type": "row",
-      "title": "R5 \u00b7 HOT vs COLD search performance",
+      "title": "HOT vs COLD search performance",
       "collapsed": false,
       "panels": [],
       "id": 43,
@@ -2171,7 +2171,7 @@
             "type": "grafana-postgresql-datasource",
             "uid": "catalog"
           },
-          "rawSql": "SELECT run_id,query_type,tier,data_gb_scanned,count(*) AS trials,percentile_cont(0.5) WITHIN GROUP(ORDER BY duration_ms) AS p50_ms,percentile_cont(0.95) WITHIN GROUP(ORDER BY duration_ms) AS p95_ms,percentile_cont(0.99) WITHIN GROUP(ORDER BY duration_ms) AS p99_ms FROM obs_gold.phase2_benchmark_trials WHERE $__timeFilter(measured_at) GROUP BY 1,2,3,4 ORDER BY 1,2,3,4",
+          "rawSql": "SELECT run_id,query_type,tier,data_gb_scanned,count(*) AS trials,percentile_cont(0.5) WITHIN GROUP(ORDER BY duration_ms) AS p50_ms,percentile_cont(0.95) WITHIN GROUP(ORDER BY duration_ms) AS p95_ms,percentile_cont(0.99) WITHIN GROUP(ORDER BY duration_ms) AS p99_ms FROM obs_gold.benchmark_trials WHERE $__timeFilter(measured_at) GROUP BY 1,2,3,4 ORDER BY 1,2,3,4",
           "format": "table",
           "rawQuery": true,
           "editorMode": "code"
@@ -2205,7 +2205,7 @@
             "type": "grafana-postgresql-datasource",
             "uid": "catalog"
           },
-          "rawSql": "SELECT run_id,query_type,tier,data_gb_scanned,count(*) AS trials,percentile_cont(0.5) WITHIN GROUP(ORDER BY duration_ms) AS p50_ms,percentile_cont(0.95) WITHIN GROUP(ORDER BY duration_ms) AS p95_ms,percentile_cont(0.99) WITHIN GROUP(ORDER BY duration_ms) AS p99_ms FROM obs_gold.phase2_benchmark_trials WHERE $__timeFilter(measured_at) GROUP BY 1,2,3,4 ORDER BY data_gb_scanned,query_type,tier,run_id",
+          "rawSql": "SELECT run_id,query_type,tier,data_gb_scanned,count(*) AS trials,percentile_cont(0.5) WITHIN GROUP(ORDER BY duration_ms) AS p50_ms,percentile_cont(0.95) WITHIN GROUP(ORDER BY duration_ms) AS p95_ms,percentile_cont(0.99) WITHIN GROUP(ORDER BY duration_ms) AS p99_ms FROM obs_gold.benchmark_trials WHERE $__timeFilter(measured_at) GROUP BY 1,2,3,4 ORDER BY data_gb_scanned,query_type,tier,run_id",
           "format": "table",
           "rawQuery": true,
           "editorMode": "code"
@@ -2254,7 +2254,7 @@
     },
     {
       "type": "row",
-      "title": "R6 \u00b7 Data quality scorecard",
+      "title": "Data quality scorecard",
       "collapsed": false,
       "panels": [],
       "id": 50,
@@ -2852,7 +2852,7 @@
     },
     {
       "type": "row",
-      "title": "R7 \u00b7 DLM migration audit",
+      "title": "DLM migration audit",
       "collapsed": false,
       "panels": [],
       "id": 53,
@@ -2998,7 +2998,7 @@
     },
     {
       "type": "row",
-      "title": "R8 \u00b7 Anomaly and rising-error alerts",
+      "title": "Anomaly and rising-error alerts",
       "collapsed": false,
       "panels": [],
       "id": 56,
