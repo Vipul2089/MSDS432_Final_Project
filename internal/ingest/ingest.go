@@ -24,16 +24,23 @@ import (
 )
 
 const (
-	pollInterval = 5 * time.Second
+	pollInterval = time.Second
 	maxFiles     = 2   // files processed at the same time
 	maxRejectPct = 1.0 // above this share of rejected rows a batch is PARTIAL
 	putTimeout   = 5 * time.Minute
 )
 
-var filesTotal = promauto.NewCounterVec(prometheus.CounterOpts{
-	Name: "ingest_files_total",
-	Help: "Input files processed, by final batch status.",
-}, []string{"status"})
+var (
+	filesTotal = promauto.NewCounterVec(prometheus.CounterOpts{
+		Name: "ingest_files_total",
+		Help: "Input files processed, by final batch status.",
+	}, []string{"status"})
+	freshness = promauto.NewHistogram(prometheus.HistogramOpts{
+		Name:    "ingest_freshness_seconds",
+		Help:    "Time from the newest event in a file to the end of its load.",
+		Buckets: []float64{0.5, 1, 2, 5, 10, 30, 60, 120, 300},
+	})
+)
 
 type Config struct {
 	Inbox       string
@@ -194,6 +201,9 @@ func (in *Ingester) processFile(ctx context.Context, path string, log *slog.Logg
 
 	if err := in.load(ctx, path, sum, batchID, policy, st); err != nil {
 		return "", err
+	}
+	if !st.newest.IsZero() {
+		freshness.Observe(time.Since(st.newest).Seconds())
 	}
 	res.Status = "SUCCESS"
 	if read := st.read.Load(); read > 0 && float64(len(st.rejects))/float64(read)*100 > maxRejectPct {

@@ -71,6 +71,8 @@ type fileStats struct {
 
 	mu      sync.Mutex
 	rejects []catalog.Reject
+
+	newest time.Time // latest event time accepted; written only by route
 }
 
 func (s *fileStats) reject(r record, reason, detail string) {
@@ -242,6 +244,9 @@ func (in *Ingester) route(ctx context.Context, results <-chan parsed, out chan<-
 			}
 
 			ev.PartitionID, ev.BatchID, ev.ObservedTime = part.ID, batchID, now
+			if ev.EventTime.After(st.newest) {
+				st.newest = ev.EventTime
+			}
 			doc, err := bulkDoc(part.Location, ev)
 			if err != nil {
 				return err

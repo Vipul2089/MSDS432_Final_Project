@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Document ID | LLD-001 |
-| Version | 1.9 |
+| Version | 1.10 |
 | Status | Baselined |
 | Authors | Group 6: Gajendra Tiwari, Thiru Narayanasamy, Vipul Shukla |
 | Approved by | Gajendra Tiwari |
@@ -418,7 +418,7 @@ Migration `0005` adds two reporting tables:
 
 ```text
 loadgen --source nslkdd|cloudtrail --input PATH --out DIR
-        [--backfill 6h] [--target-gb N] [--live --rate EPS] [--seed N]
+        [--backfill 6h] [--target-gb N] [--live --rate EPS --interval 1s] [--seed N]
 ```
 
 | Behaviour | Detail |
@@ -426,11 +426,11 @@ loadgen --source nslkdd|cloudtrail --input PATH --out DIR
 | NSL-KDD | Replays rows in a random order fixed by `--seed`. Spreads `event_time` evenly over the backfill window. Generates `src_ip` from 10.0.0.0/8 and `dst_ip` from 172.16.0.0/12 |
 | CloudTrail | Shifts all `eventTime` values by one constant offset so the newest event is at the current time. Repeats the dataset with further offsets to reach `--target-gb` |
 | Output | About 100 MB files. Each is written as `*.tmp` and renamed when complete, so `ingest` never reads a partial file |
-| Live mode | Writes one file every 10 s at `--rate` events per second |
+| Live mode | Until stopped, writes one file every `--interval` (default 1 s, at least 100 ms) holding `--rate` events per second, with `event_time` spread across that interval. Steady-state search latency at 1,000 events per second is about 2 s |
 
 ### 6.2 ingest
 
-**Inbox.** `ingest` checks `INGEST_INBOX` every 5 s for files not ending in
+**Inbox.** `ingest` checks `INGEST_INBOX` every 1 s for files not ending in
 `.tmp`. It processes up to 2 files at a time, then moves each one to `done/`,
 or to `failed/` if it cannot be read.
 
@@ -753,13 +753,13 @@ becomes a variable only when a deployment needs a different value.
 
 | Limit | Value | Where |
 | --- | --- | --- |
-| Inbox poll interval; files loaded at the same time | 5 s; 2 | `internal/ingest` |
+| Inbox poll interval; files loaded at the same time | 1 s; 2 | `internal/ingest` |
 | Pipeline queue size; largest record | 10,000 records; 64 KB | `internal/ingest` |
 | Bulk request size; flush interval; attempts | 5 MB; 1 s; 5 | `internal/ingest` |
 | Event time accepted ahead of the clock | 5 min | `internal/ingest` |
 | Reject share above which a batch is `PARTIAL` | 1 % | `internal/ingest` |
 | Bronze upload timeout | 5 min | `internal/ingest` |
-| Shards and replicas per index | 1 and 0 | `internal/search/template.json` |
+| Shards and replicas per index; refresh interval | 1 and 0; 1 s | `internal/search/template.json` |
 | PIT page size; PIT keep-alive | 10,000 documents; 5 min | `internal/dlm` |
 | Force-merge timeout | 10 min | `internal/dlm` |
 | Parquet file size | 256 MB | `internal/dlm` |
@@ -946,3 +946,4 @@ Go garbage-collection pause time (`go_gc_duration_seconds`) (SQ-2).
 | 1.7 | 2026-11-27 | Group 6 | §7.1 lists only the variables the code reads; ingest bulk, flush and record limits are fixed constants; GKE-only variables marked as planned (§4.3, §7.1) |
 | 1.8 | 2026-11-27 | Group 6 | `DLM_DUCKDB_MEMORY` and `ROUTER_DUCKDB_MEMORY`; Compose passes service settings, host ports and OpenSearch memory from `.env` (§7.1) |
 | 1.9 | 2026-11-30 | Group 6 | One dashboard with eight sections, OpenSearch data source and two alert rules (§8.1); `storage_daily` and `benchmark_trials` tables (§5.2) |
+| 1.10 | 2026-12-01 | Group 6 | loadgen live mode with `--interval` (§6.1); inbox poll 1 s (§6.2, §7.1); index refresh 1 s (§7.1); `ingest_freshness_seconds` implemented |

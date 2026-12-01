@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"math/rand/v2"
 	"net/netip"
 	"os"
@@ -63,5 +64,30 @@ func TestRunSpreadsEventsOverWindow(t *testing.T) {
 	}
 	if last := times[len(times)-1]; !last.Before(end) {
 		t.Errorf("last event at %s, want before %s", last, end)
+	}
+}
+
+func TestLiveWritesTimedFiles(t *testing.T) {
+	dir := t.TempDir()
+	g := generator{rows: []string{strings.Repeat("0,", nslkddColumns-1) + "0"}, outDir: dir, seed: 1}
+	ctx, cancel := context.WithTimeout(context.Background(), 350*time.Millisecond)
+	defer cancel()
+
+	start := time.Now()
+	files, events, err := g.live(ctx, 100, 100*time.Millisecond)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if files < 2 || events != files*10 {
+		t.Fatalf("files=%d events=%d, want at least 2 files of 10 events", files, events)
+	}
+	names, _ := filepath.Glob(filepath.Join(dir, "*.csv"))
+	if len(names) != files {
+		t.Fatalf("%d finished files on disk, want %d", len(names), files)
+	}
+	data, _ := os.ReadFile(names[len(names)-1])
+	ts, err := time.Parse(time.RFC3339, strings.SplitN(string(data), ",", 2)[0])
+	if err != nil || ts.Before(start.Add(-time.Second)) || ts.After(time.Now()) {
+		t.Errorf("event time %v (%v) is not recent", ts, err)
 	}
 }

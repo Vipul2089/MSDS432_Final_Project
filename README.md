@@ -101,6 +101,14 @@ make load args="-target-gb 0.05"   # about 270k events; default is 1 GB
 curl -s 'localhost:9200/logs-*/_count'
 ```
 
+To stream events in real time instead, run loadgen in live mode. It writes a
+small file every second until stopped, and new events become searchable about
+2 seconds after their timestamp:
+
+```sh
+make load args="-live -rate 1000"   # Ctrl+C to stop
+```
+
 Processed files move to `done/` or `failed/` inside the `inbox` volume. Per-file
 results are in the `ingest_batches` table and rejected lines in
 `rejected_records`. Loading the same file again adds nothing: every event ID is

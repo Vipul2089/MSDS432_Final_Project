@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Document ID | HLD-001 |
-| Version | 1.3 |
+| Version | 1.4 |
 | Status | Baselined |
 | Authors | Group 6: Gajendra Tiwari, Thiru Narayanasamy, Vipul Shukla |
 | Approved by | Gajendra Tiwari |
@@ -207,9 +207,8 @@ there is no second node to move data to.
 - Prometheus scrapes all services. CPU and memory come from each Go
   service's process metrics; cAdvisor was planned, but on Docker Desktop it
   cannot resolve container names.
-- RPT-01 (system health report) uses these status thresholds. Ingest
-  freshness and OpenSearch cluster health have no metric yet, so the
-  dashboard does not show them.
+- RPT-01 (system health report) uses these status thresholds. OpenSearch
+  cluster health has no metric yet, so the dashboard does not show it.
 
 | Signal | Amber | Red |
 | --- | --- | --- |
@@ -320,3 +319,4 @@ there is no second node to move data to.
 | 1.1 | 2026-11-27 | Group 6 | `dlm` writes the hourly rollup and there is no `aggregator` service (ADR-0014, §2, §7); ADR-0013 and ADR-0014 added to §9; glossary link in §1 |
 | 1.2 | 2026-11-27 | Group 6 | M5 scope without the `aggregator` (§12); Prometheus process metrics instead of cAdvisor (§2, §6, §7, §8.1); SeaweedFS and Grafana memory limits raised to 1 GB and 512 MB after out-of-memory failures (§7.1); removed the open-questions section. Its answers: all three members contribute to every component; the final implementation is due on 7 December 2026; the cloud deployment stays optional, if time permits |
 | 1.3 | 2026-11-27 | Group 6 | OpenSearch memory and host ports configurable in `.env` (§7.1) |
+| 1.4 | 2026-12-01 | Group 6 | Ingest freshness has a metric and a dashboard panel (§8.1) |

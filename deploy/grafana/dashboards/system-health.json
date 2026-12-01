@@ -269,7 +269,7 @@
       "gridPos": {
         "x": 0,
         "y": 5,
-        "w": 8,
+        "w": 6,
         "h": 4
       },
       "targets": [
@@ -319,9 +319,9 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "x": 8,
+        "x": 6,
         "y": 5,
-        "w": 8,
+        "w": 6,
         "h": 4
       },
       "targets": [
@@ -392,9 +392,9 @@
         "uid": "catalog"
       },
       "gridPos": {
-        "x": 16,
+        "x": 12,
         "y": 5,
-        "w": 8,
+        "w": 6,
         "h": 4
       },
       "targets": [
@@ -435,6 +435,80 @@
         }
       },
       "id": 21
+    },
+    {
+      "type": "stat",
+      "title": "Ingest freshness p95",
+      "description": "Time from the newest event in a file until the file is loaded, 95th percentile over the last 5 minutes. Amber above 30 s, red above 60 s. Empty when no files arrived.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 5,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(ingest_freshness_seconds_bucket[5m]))) >= 0",
+          "legendFormat": "",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 30
+              },
+              {
+                "color": "red",
+                "value": 60
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 1,
+          "noValue": "No recent files"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "text": {
+          "titleSize": 16,
+          "valueSize": 30
+        }
+      },
+      "id": 64
     },
     {
       "type": "timeseries",

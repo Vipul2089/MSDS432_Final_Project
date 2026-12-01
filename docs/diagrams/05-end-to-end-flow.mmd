@@ -57,7 +57,7 @@ flowchart TB
 
   NSL --> LG
   CT --> LG
-  INBOX -- "picked up every 5 s" --> ING
+  INBOX -- "picked up every 1 s" --> ING
   ING -- "B: raw copy" --> BR
   ING -- "C: bulk load, _id = event_id" --> HOT
   ING -- "D: register new day; store bad rows" --> META

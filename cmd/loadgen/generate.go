@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"context"
 	"fmt"
 	"math/rand/v2"
 	"net/netip"
@@ -69,13 +70,7 @@ func (g *generator) run(targetBytes int64) (files, events int, err error) {
 
 	order := rng.Perm(len(g.rows))
 	for i := range n {
-		if i > 0 && i%len(order) == 0 {
-			rng.Shuffle(len(order), func(a, b int) { order[a], order[b] = order[b], order[a] })
-		}
-		row := g.rows[order[i%len(order)]]
-		ts := start.Add(time.Duration(i) * step).Format("2006-01-02T15:04:05.000Z07:00")
-		line := ts + "," + randomAddr(rng, srcNet) + "," + randomAddr(rng, dstNet) + "," + row + "\n"
-		if err := w.write(line); err != nil {
+		if err := w.write(g.line(rng, order, i, start.Add(time.Duration(i)*step))); err != nil {
 			return w.files, i, err
 		}
 	}
@@ -83,6 +78,52 @@ func (g *generator) run(targetBytes int64) (files, events int, err error) {
 		return w.files, n, err
 	}
 	return w.files, n, nil
+}
+
+// line formats the i-th event of a replay. The row order is reshuffled each
+// time all rows have been used.
+func (g *generator) line(rng *rand.Rand, order []int, i int, t time.Time) string {
+	if i > 0 && i%len(order) == 0 {
+		rng.Shuffle(len(order), func(a, b int) { order[a], order[b] = order[b], order[a] })
+	}
+	row := g.rows[order[i%len(order)]]
+	return t.UTC().Format("2006-01-02T15:04:05.000Z07:00") + "," +
+		randomAddr(rng, srcNet) + "," + randomAddr(rng, dstNet) + "," + row + "\n"
+}
+
+// live writes one file every interval with rate events per second, timed
+// across that interval, until ctx is cancelled. It returns the number of
+// files and events written.
+func (g *generator) live(ctx context.Context, rate int, interval time.Duration) (files, events int, err error) {
+	rng := rand.New(rand.NewPCG(g.seed, 0))
+	order := rng.Perm(len(g.rows))
+	perFile := max(1, int(float64(rate)*interval.Seconds()))
+
+	ticker := time.NewTicker(interval)
+	defer ticker.Stop()
+	from := time.Now()
+	for {
+		select {
+		case <-ctx.Done():
+			return files, events, nil
+		case to := <-ticker.C:
+			// A new prefix per file keeps names unique and in time order.
+			w := &rotatingWriter{dir: g.outDir, limit: 1 << 62, prefix: "nslkdd-live-" + to.UTC().Format("20060102T150405.000")}
+			step := to.Sub(from) / time.Duration(perFile)
+			for j := range perFile {
+				if err := w.write(g.line(rng, order, events+j, from.Add(time.Duration(j)*step))); err != nil {
+					w.abort()
+					return files, events, err
+				}
+			}
+			if err := w.close(); err != nil {
+				return files, events, err
+			}
+			files++
+			events += perFile
+			from = to
+		}
+	}
 }
 
 var (
