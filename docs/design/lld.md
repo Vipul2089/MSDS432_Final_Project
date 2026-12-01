@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Document ID | LLD-001 |
-| Version | 1.10 |
+| Version | 1.11 |
 | Status | Baselined |
 | Authors | Group 6: Gajendra Tiwari, Thiru Narayanasamy, Vipul Shukla |
 | Approved by | Gajendra Tiwari |
@@ -716,11 +716,11 @@ variable is missing or a value is invalid.
 | --- | --- | --- |
 | `LOG_LEVEL` | All | `info` |
 | `HTTP_ADDR` | All | `:8080` |
-| `PG_DSN` | All except `loadgen` | Required |
-| `OS_URL` | `ingest`, `dlm`, `router` | Required |
-| `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | `ingest`, `dlm`, `router` | Required |
-| `S3_REGION` | `ingest`, `dlm`, `router` | `us-east-1` |
-| `S3_USE_PATH_STYLE` | `ingest`, `dlm`, `router` | `true` |
+| `POSTGRES_URL` | All except `loadgen` | Required |
+| `OPENSEARCH_URL` | `ingest`, `dlm`, `router` | Required |
+| `OBJECT_STORE_ENDPOINT`, `OBJECT_STORE_BUCKET`, `OBJECT_STORE_ACCESS_KEY_ID`, `OBJECT_STORE_SECRET_ACCESS_KEY` | `ingest`, `dlm`, `router` | Required |
+| `OBJECT_STORE_REGION` | `ingest`, `dlm`, `router` | `us-east-1`. Google Cloud Storage uses `auto` |
+| `OBJECT_STORE_PATH_STYLE` | `ingest`, `dlm`, `router` | `true` |
 | `INGEST_INBOX` | `ingest` | `/data/inbox` |
 | `INGEST_WORKERS` | `ingest` | `GOMAXPROCS` |
 | `INGEST_BULK_WORKERS` | `ingest` | `2` |
@@ -738,14 +738,17 @@ variable is missing or a value is invalid.
 
 Docker Compose passes each of these from `.env`; a value left empty keeps
 the default above, so defaults are defined only in the code. `HTTP_ADDR`,
-`INGEST_INBOX`, `DLM_SPOOL_DIR` and the connection settings are fixed by
-`compose.yaml`, because they must match its ports, volumes and service names.
+`INGEST_INBOX`, `DLM_SPOOL_DIR`, `POSTGRES_URL` and `OPENSEARCH_URL` are fixed
+by `compose.yaml`, because they must match its ports, volumes and service
+names. `OBJECT_STORE_ENDPOINT` defaults to the SeaweedFS container; setting it
+to `https://storage.googleapis.com`, with `OBJECT_STORE_REGION=auto` and an
+HMAC key, uses Google Cloud Storage through its S3-compatible API instead.
 `.env` also sets the host ports (`ROUTER_PORT`, `GRAFANA_PORT`, and so on)
 and OpenSearch's heap and memory limit (`OPENSEARCH_HEAP`,
 `OPENSEARCH_MEMORY`). `.env.example` lists every optional setting.
 
 `loadgen` takes command-line flags instead (`-target-gb`, `-backfill`,
-`-file-mb`, `-seed`, `-input`, `-out`).
+`-file-mb`, `-seed`, `-input`, `-out`, `-live`, `-rate`, `-interval`).
 
 **Fixed limits.** These values are constants in the code, not settings. They
 protect correctness or define the API, and none has needed tuning. A constant
@@ -947,3 +950,4 @@ Go garbage-collection pause time (`go_gc_duration_seconds`) (SQ-2).
 | 1.8 | 2026-11-27 | Group 6 | `DLM_DUCKDB_MEMORY` and `ROUTER_DUCKDB_MEMORY`; Compose passes service settings, host ports and OpenSearch memory from `.env` (§7.1) |
 | 1.9 | 2026-11-30 | Group 6 | One dashboard with eight sections, OpenSearch data source and two alert rules (§8.1); `storage_daily` and `benchmark_trials` tables (§5.2) |
 | 1.10 | 2026-12-01 | Group 6 | loadgen live mode with `--interval` (§6.1); inbox poll 1 s (§6.2, §7.1); index refresh 1 s (§7.1); `ingest_freshness_seconds` implemented |
+| 1.11 | 2026-12-01 | Group 6 | Settings renamed: `S3_*` to `OBJECT_STORE_*` (`S3_USE_PATH_STYLE` to `OBJECT_STORE_PATH_STYLE`), `OS_URL` to `OPENSEARCH_URL`, `PG_DSN` to `POSTGRES_URL`; object store endpoint, region and path style set from `.env`, with the Google Cloud Storage values; loadgen live-mode flags listed (§7.1) |

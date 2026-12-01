@@ -13,7 +13,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/credentials"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
-	"github.com/aws/aws-sdk-go-v2/service/s3/types"
+	"github.com/aws/smithy-go"
 
 	"obsfabric/internal/config"
 )
@@ -27,17 +27,17 @@ type Config struct {
 	PathStyle bool
 }
 
-// ConfigFromEnv reads the S3_* settings (LLD-001 §7.1).
+// ConfigFromEnv reads the OBJECT_STORE_* settings (LLD-001 §7.1).
 func ConfigFromEnv() (Config, error) {
 	cfg := Config{
-		Region:    config.String("S3_REGION", "us-east-1"),
-		PathStyle: config.String("S3_USE_PATH_STYLE", "true") == "true",
+		Region:    config.String("OBJECT_STORE_REGION", "us-east-1"),
+		PathStyle: config.String("OBJECT_STORE_PATH_STYLE", "true") == "true",
 	}
 	for key, dst := range map[string]*string{
-		"S3_ENDPOINT":          &cfg.Endpoint,
-		"S3_BUCKET":            &cfg.Bucket,
-		"S3_ACCESS_KEY_ID":     &cfg.AccessKey,
-		"S3_SECRET_ACCESS_KEY": &cfg.SecretKey,
+		"OBJECT_STORE_ENDPOINT":          &cfg.Endpoint,
+		"OBJECT_STORE_BUCKET":            &cfg.Bucket,
+		"OBJECT_STORE_ACCESS_KEY_ID":     &cfg.AccessKey,
+		"OBJECT_STORE_SECRET_ACCESS_KEY": &cfg.SecretKey,
 	} {
 		v, err := config.Required(key)
 		if err != nil {
@@ -144,11 +144,12 @@ func (s *Store) DeletePrefix(ctx context.Context, prefix string) error {
 	return nil
 }
 
-// Delete deletes one object. A missing object is not an error.
+// Delete deletes one object. A missing object is not an error: SeaweedFS
+// reports success, Google Cloud Storage reports NoSuchKey.
 func (s *Store) Delete(ctx context.Context, key string) error {
 	_, err := s.client.DeleteObject(ctx, &s3.DeleteObjectInput{Bucket: aws.String(s.bucket), Key: aws.String(key)})
-	var nf *types.NoSuchKey
-	if errors.As(err, &nf) {
+	var apiErr smithy.APIError
+	if errors.As(err, &apiErr) && apiErr.ErrorCode() == "NoSuchKey" {
 		return nil
 	}
 	return err

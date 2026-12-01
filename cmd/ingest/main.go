@@ -34,11 +34,11 @@ func main() {
 }
 
 func run(ctx context.Context, log *slog.Logger) error {
-	dsn, err := config.Required("PG_DSN")
+	dsn, err := config.Required("POSTGRES_URL")
 	if err != nil {
 		return err
 	}
-	osURL, err := config.Required("OS_URL")
+	osURL, err := config.Required("OPENSEARCH_URL")
 	if err != nil {
 		return err
 	}
