@@ -1,0 +1,70 @@
+# One OpenSearch node holds HOT and WARM indices (ADR-0015). The security
+# plugin is off as in Docker Compose: the Service is reachable only inside
+# the cluster.
+apiVersion: v1
+kind: Service
+metadata:
+  name: opensearch
+spec:
+  selector: { app: opensearch }
+  ports:
+    - port: 9200
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: opensearch
+spec:
+  serviceName: opensearch
+  replicas: 1
+  selector:
+    matchLabels: { app: opensearch }
+  template:
+    metadata:
+      labels: { app: opensearch }
+    spec:
+      securityContext:
+        fsGroup: 1000 # the opensearch user, so it can write the new disk
+      initContainers:
+        # OpenSearch needs more memory-mapped areas than the Linux default.
+        - name: max-map-count
+          image: busybox:1.37
+          command: ["sysctl", "-w", "vm.max_map_count=262144"]
+          securityContext:
+            privileged: true
+            runAsUser: 0
+      containers:
+        - name: opensearch
+          image: opensearchproject/opensearch:3.10.1
+          env:
+            - name: discovery.type
+              value: single-node
+            - name: DISABLE_SECURITY_PLUGIN
+              value: "true"
+            - name: DISABLE_INSTALL_DEMO_CONFIG
+              value: "true"
+            - name: OPENSEARCH_JAVA_OPTS
+              value: -Xms1536m -Xmx1536m
+          ports:
+            - containerPort: 9200
+          startupProbe:
+            httpGet: { path: /_cluster/health, port: 9200 }
+            periodSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            httpGet: { path: /_cluster/health, port: 9200 }
+            periodSeconds: 10
+            timeoutSeconds: 3
+          resources:
+            requests: { cpu: 500m, memory: 2Gi }
+            limits: { memory: 3Gi }
+          volumeMounts:
+            - name: data
+              mountPath: /usr/share/opensearch/data
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests: { storage: 20Gi }

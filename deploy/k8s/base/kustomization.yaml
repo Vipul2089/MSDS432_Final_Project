@@ -1,0 +1,57 @@
+# The whole stack on Kubernetes, with Google Cloud Storage as the object
+# store. Applied as it is on Docker Desktop; the gke overlay only changes the
+# image. Render with --load-restrictor LoadRestrictionsNone, because the
+# Prometheus, Grafana and migration files are shared with Docker Compose.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: obsfabric
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: obsfabric
+
+resources:
+  - namespace.yaml
+  - postgres.yaml
+  - opensearch.yaml
+  - ingest.yaml
+  - dlm.yaml
+  - router.yaml
+  - prometheus.yaml
+  - grafana.yaml
+
+secretGenerator:
+  - name: obsfabric
+    envs: [.env] # copied from .env.example; never committed
+
+configMapGenerator:
+  # Every migration file must be listed; Kustomize has no wildcards.
+  - name: migrations
+    files:
+      - ../../../migrations/0001_init.up.sql
+      - ../../../migrations/0001_init.down.sql
+      - ../../../migrations/0002_seed.up.sql
+      - ../../../migrations/0002_seed.down.sql
+      - ../../../migrations/0003_tier_prices.up.sql
+      - ../../../migrations/0003_tier_prices.down.sql
+      - ../../../migrations/0004_hourly_rollup.up.sql
+      - ../../../migrations/0004_hourly_rollup.down.sql
+      - ../../../migrations/0005_reporting_tables.up.sql
+      - ../../../migrations/0005_reporting_tables.down.sql
+  - name: prometheus
+    files:
+      - ../../compose/prometheus.yml
+  - name: grafana-datasources
+    files:
+      - ../../grafana/provisioning/datasources/datasources.yml
+      - ../../grafana/provisioning/datasources/opensearch.yaml
+  - name: grafana-dashboard-providers
+    files:
+      - ../../grafana/provisioning/dashboards/dashboards.yml
+  - name: grafana-alerting
+    files:
+      - ../../grafana/provisioning/alerting/alerts.yaml
+  - name: grafana-dashboards
+    files:
+      - ../../grafana/dashboards/system-health.json

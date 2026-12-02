@@ -1,0 +1,74 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: dlm
+spec:
+  selector: { app: dlm }
+  ports:
+    - port: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dlm
+spec:
+  replicas: 1
+  # A new dlm stays not ready until the old one releases the lock, so a
+  # rolling update would never finish.
+  strategy: { type: Recreate }
+  selector:
+    matchLabels: { app: dlm }
+  template:
+    metadata:
+      labels: { app: dlm }
+    spec:
+      initContainers:
+        - name: migrate
+          image: migrate/migrate:v4.20.1
+          args: ["-path=/migrations", "-database=$(POSTGRES_URL)", "up"]
+          envFrom:
+            - secretRef: { name: obsfabric }
+          env:
+            - name: POSTGRES_URL
+              value: postgres://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@postgres:5432/$(POSTGRES_DB)?sslmode=disable
+          volumeMounts:
+            - name: migrations
+              mountPath: /migrations
+      containers:
+        - name: dlm
+          image: obsfabric:dev
+          command: ["dlm"]
+          envFrom:
+            - secretRef: { name: obsfabric }
+          env:
+            - name: POSTGRES_URL
+              value: postgres://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@postgres:5432/$(POSTGRES_DB)?sslmode=disable
+            - name: OPENSEARCH_URL
+              value: http://opensearch:9200
+          ports:
+            - containerPort: 8080
+          startupProbe:
+            httpGet: { path: /healthz, port: 8080 }
+            periodSeconds: 5
+            failureThreshold: 12
+          livenessProbe:
+            httpGet: { path: /healthz, port: 8080 }
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            httpGet: { path: /readyz, port: 8080 }
+            periodSeconds: 5
+            timeoutSeconds: 3 # /readyz allows its checks 2 s
+            failureThreshold: 2
+          resources:
+            requests: { cpu: 250m, memory: 256Mi }
+            limits: { memory: 512Mi }
+          volumeMounts:
+            - name: spool
+              mountPath: /spool
+      volumes:
+        # Export scratch space; a retried job deletes leftovers first.
+        - name: spool
+          emptyDir: {}
+        - name: migrations
+          configMap: { name: migrations }
