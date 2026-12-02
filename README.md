@@ -1,10 +1,15 @@
 # Observability Fabric
 
+[![ci](https://github.com/Vipul2089/MSDS432_Final_Project/actions/workflows/ci.yml/badge.svg)](https://github.com/Vipul2089/MSDS432_Final_Project/actions/workflows/ci.yml)
+
 Searchable, tiered log storage with an automated Data Lifecycle Management
 (DLM) service written in Go.
 
-Course project for MSDS 432, Foundations of Data and AI Engineering (Fall
-2026), Project 6, "Predictive IT Operations", by Group 6.
+| | |
+| --- | --- |
+| Course | MSDS 432, Foundations of Data and AI Engineering (Fall 2026) |
+| Project | Project 6, Predictive IT Operations |
+| Runs on | Docker Compose (local), Google Kubernetes Engine |
 
 ## Status
 
