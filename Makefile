@@ -52,18 +52,34 @@ test-failure-dlm-crash: ## Failure test: kill dlm while it copies a partition to
 test-failure-lost-cold-file: ## Failure test: lose a COLD file before verification
 	python3 test/failure/run.py lost-cold-file
 
-GCP_PROJECT ?= obsfabric-group6
-GCP_REGION  ?= us-central1
-GCS_BUCKET  ?= obsfabric-group6-data
+# Google Cloud settings come from the git-ignored .env files, so anyone can
+# deploy to their own project (docs/guides/gke-deployment.md).
+env_value    = $(shell sed -n 's/^$(1)=//p' $(2) 2>/dev/null | tail -1)
+GCP_PROJECT ?= $(call env_value,GCP_PROJECT,.env)
+GCP_REGION  ?= $(or $(call env_value,GCP_REGION,.env),us-central1)
+GCS_BUCKET  ?= $(call env_value,OBJECT_STORE_BUCKET,deploy/k8s/base/.env)
+IMAGE        = $(GCP_REGION)-docker.pkg.dev/$(GCP_PROJECT)/obsfabric/obsfabric
 # The image tag is the commit, marked -dirty if the build inputs have uncommitted changes.
 IMAGE_TAG    = $(shell git rev-parse --short HEAD)$(shell git diff --quiet HEAD -- Dockerfile go.mod go.sum cmd internal || echo -dirty)
+require_gcp  = @test -n "$(GCP_PROJECT)" || { echo "Set GCP_PROJECT in .env" >&2; exit 1; }
 
 .PHONY: cloud-image-build
 cloud-image-build: ## Build the service image in Cloud Build and push it to Artifact Registry
-	gcloud builds submit --project $(GCP_PROJECT) --region $(GCP_REGION) --config cloudbuild.yaml --substitutions _TAG=$(IMAGE_TAG)
+	$(require_gcp)
+	gcloud builds submit --project $(GCP_PROJECT) --region $(GCP_REGION) --config cloudbuild.yaml \
+	  --substitutions _REGION=$(GCP_REGION),_TAG=$(IMAGE_TAG)
+
+.PHONY: gke-deploy
+gke-deploy: ## Deploy the stack to the current kubectl context (a GKE cluster), using the cloud image
+	$(require_gcp)
+	@echo "Deploying to $$(kubectl config current-context)"
+	kubectl kustomize --load-restrictor LoadRestrictionsNone deploy/k8s/base \
+	  | sed 's|image: obsfabric:dev|image: $(IMAGE):latest|' | kubectl apply --server-side -f -
 
 .PHONY: cloud-purge
 cloud-purge: ## DELETES all paid cloud resources: GKE clusters, disks, bucket data, images (asks first; keeps the project)
+	$(require_gcp)
+	@test -n "$(GCS_BUCKET)" || { echo "Set OBJECT_STORE_BUCKET in deploy/k8s/base/.env" >&2; exit 1; }
 	GCP_PROJECT=$(GCP_PROJECT) GCP_REGION=$(GCP_REGION) GCS_BUCKET=$(GCS_BUCKET) scripts/cloud-purge.sh
 
 .PHONY: test

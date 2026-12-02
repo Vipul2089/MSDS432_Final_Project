@@ -1,7 +1,7 @@
 # The whole stack on Kubernetes, with Google Cloud Storage as the object
-# store. Applied as it is on Docker Desktop; the gke overlay only changes the
-# image. Render with --load-restrictor LoadRestrictionsNone, because the
-# Prometheus, Grafana and migration files are shared with Docker Compose.
+# store. make gke-deploy applies it with the image from Artifact Registry.
+# Render with --load-restrictor LoadRestrictionsNone, because the Prometheus,
+# Grafana and migration files are shared with Docker Compose.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 

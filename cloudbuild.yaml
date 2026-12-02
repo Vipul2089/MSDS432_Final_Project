@@ -1,19 +1,19 @@
 # Builds the service image in Google Cloud from the uploaded source (only the
-# files allowed by .gcloudignore) and pushes it to Artifact Registry:
-#
-#   gcloud builds submit --project obsfabric-group6 --region us-central1 \
-#     --config cloudbuild.yaml --substitutions _TAG=$(git rev-parse --short HEAD)
+# files allowed by .gcloudignore) and pushes it to Artifact Registry.
+# Run it with: make cloud-image-build
 steps:
   - name: gcr.io/cloud-builders/docker
     env: [DOCKER_BUILDKIT=1] # the Dockerfile uses cache mounts and TARGETARCH
     args:
       - build
       - -t
-      - us-central1-docker.pkg.dev/$PROJECT_ID/obsfabric/obsfabric:latest
+      - ${_REGION}-docker.pkg.dev/$PROJECT_ID/obsfabric/obsfabric:latest
       - -t
-      - us-central1-docker.pkg.dev/$PROJECT_ID/obsfabric/obsfabric:$_TAG
+      - ${_REGION}-docker.pkg.dev/$PROJECT_ID/obsfabric/obsfabric:$_TAG
       - .
 images:
-  - us-central1-docker.pkg.dev/$PROJECT_ID/obsfabric/obsfabric:latest
-  - us-central1-docker.pkg.dev/$PROJECT_ID/obsfabric/obsfabric:$_TAG
+  - ${_REGION}-docker.pkg.dev/$PROJECT_ID/obsfabric/obsfabric:latest
+  - ${_REGION}-docker.pkg.dev/$PROJECT_ID/obsfabric/obsfabric:$_TAG
+substitutions:
+  _REGION: us-central1
 timeout: 1200s
