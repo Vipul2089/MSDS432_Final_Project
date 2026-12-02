@@ -1,0 +1,11 @@
+# Files uploaded by `gcloud builds submit`: only what the image build needs,
+# matching .dockerignore. Everything else, including every .env file, stays
+# on this machine.
+*
+!Dockerfile
+!go.mod
+!go.sum
+!cmd/
+!cmd/**
+!internal/
+!internal/**
