@@ -14,6 +14,8 @@ import (
 	"github.com/aws/aws-sdk-go-v2/credentials"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/aws/smithy-go"
+	"github.com/aws/smithy-go/middleware"
+	smithyhttp "github.com/aws/smithy-go/transport/http"
 
 	"obsfabric/internal/config"
 )
@@ -63,8 +65,42 @@ func New(cfg Config) *Store {
 		// stores do not all support the newer checksum headers.
 		RequestChecksumCalculation: aws.RequestChecksumCalculationWhenRequired,
 		ResponseChecksumValidation: aws.ResponseChecksumValidationWhenRequired,
+		APIOptions:                 []func(*middleware.Stack) error{unsignedAcceptEncoding},
 	})
 	return &Store{client: client, bucket: cfg.Bucket}
+}
+
+// unsignedAcceptEncoding keeps the Accept-Encoding header out of the request
+// signature. The SDK sets it to "identity" and signs it, but Google Cloud
+// Storage's front end rewrites it before checking the signature, which then
+// fails with SignatureDoesNotMatch. The header is removed just before
+// signing and put back just after, so it is still sent.
+func unsignedAcceptEncoding(stack *middleware.Stack) error {
+	if _, ok := stack.Finalize.Get("Signing"); !ok {
+		return nil
+	}
+	var saved string // the stack is built per call, so this is per request
+	remove := middleware.FinalizeMiddlewareFunc("RemoveAcceptEncoding", func(
+		ctx context.Context, in middleware.FinalizeInput, next middleware.FinalizeHandler,
+	) (middleware.FinalizeOutput, middleware.Metadata, error) {
+		if req, ok := in.Request.(*smithyhttp.Request); ok {
+			saved = req.Header.Get("Accept-Encoding")
+			req.Header.Del("Accept-Encoding")
+		}
+		return next.HandleFinalize(ctx, in)
+	})
+	restore := middleware.FinalizeMiddlewareFunc("RestoreAcceptEncoding", func(
+		ctx context.Context, in middleware.FinalizeInput, next middleware.FinalizeHandler,
+	) (middleware.FinalizeOutput, middleware.Metadata, error) {
+		if req, ok := in.Request.(*smithyhttp.Request); ok && saved != "" {
+			req.Header.Set("Accept-Encoding", saved)
+		}
+		return next.HandleFinalize(ctx, in)
+	})
+	if err := stack.Finalize.Insert(remove, "Signing", middleware.Before); err != nil {
+		return err
+	}
+	return stack.Finalize.Insert(restore, "Signing", middleware.After)
 }
 
 // URI returns the s3:// address of key.
