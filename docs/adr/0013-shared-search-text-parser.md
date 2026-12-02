@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-11-26
-- Deciders: Group 6
+- Deciders: Team
 - Supersedes: [ADR-0010](0010-cold-text-search-by-regex-scan.md)
 - Related: FR-02, [LLD §6.4.1](../design/lld.md#641-api),
   [LLD §6.4.2](../design/lld.md#642-planning-and-execution)

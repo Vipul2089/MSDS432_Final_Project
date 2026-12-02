@@ -5,7 +5,7 @@
 | Document ID | HLD-001 |
 | Version | 1.5 |
 | Status | Baselined |
-| Authors | Group 6: Gajendra Tiwari, Thiru Narayanasamy, Vipul Shukla |
+| Authors | Gajendra Tiwari, Thiru Narayanasamy, Vipul Shukla |
 | Approved by | Gajendra Tiwari |
 | Date | 2026-11-09 |
 | Related | [SRS-001](requirements.md), [LLD-001](lld.md), [ADRs](../adr/README.md), Phase 2 submission (`Project_Phase_2_Group6.docx`) |
@@ -311,7 +311,7 @@ Steps are in the [GKE guide](../guides/gke-deployment.md); the reasons are in
 ## 13. References
 
 1. Course, "Project 6: Predictive IT Operations (Observability Fabric)", MSDS 432.
-2. Group 6, "Final Project Phase 2: Detailed Design", 2026.
+2. Tiwari, Narayanasamy and Shukla, "Final Project Phase 2: Detailed Design", 2026.
 3. OpenSearch, ["Point in Time"](https://docs.opensearch.org/latest/search-plugins/searching-data/point-in-time/).
 4. DuckDB, ["Parquet Bloom Filters in DuckDB"](https://duckdb.org/2025/03/07/parquet-bloom-filters-in-duckdb), 2025.
 5. DuckDB, ["SeaweedFS Import"](https://duckdb.org/docs/stable/guides/network_cloud_storage/seaweedfs_import).
@@ -325,9 +325,9 @@ Steps are in the [GKE guide](../guides/gke-deployment.md); the reasons are in
 
 | Version | Date | Author | Change |
 | --- | --- | --- | --- |
-| 1.0 | 2026-11-09 | Group 6 | Baseline. Replaces the earlier draft design document |
-| 1.1 | 2026-11-27 | Group 6 | `dlm` writes the hourly rollup and there is no `aggregator` service (ADR-0014, §2, §7); ADR-0013 and ADR-0014 added to §9; glossary link in §1 |
-| 1.2 | 2026-11-27 | Group 6 | M5 scope without the `aggregator` (§12); Prometheus process metrics instead of cAdvisor (§2, §6, §7, §8.1); SeaweedFS and Grafana memory limits raised to 1 GB and 512 MB after out-of-memory failures (§7.1); removed the open-questions section. Its answers: all three members contribute to every component; the final implementation is due on 7 December 2026; the cloud deployment stays optional, if time permits |
-| 1.3 | 2026-11-27 | Group 6 | OpenSearch memory and host ports configurable in `.env` (§7.1) |
-| 1.4 | 2026-12-01 | Group 6 | Ingest freshness has a metric and a dashboard panel (§8.1) |
-| 1.5 | 2026-12-02 | Group 6 | GKE deployment built, per ADR-0015: §2.1, §6, §7.2, §8.3 (shared object store key, TLS only to GCS), §9, RSK-06 in §11 |
+| 1.0 | 2026-11-09 | Team | Baseline. Replaces the earlier draft design document |
+| 1.1 | 2026-11-27 | Team | `dlm` writes the hourly rollup and there is no `aggregator` service (ADR-0014, §2, §7); ADR-0013 and ADR-0014 added to §9; glossary link in §1 |
+| 1.2 | 2026-11-27 | Team | M5 scope without the `aggregator` (§12); Prometheus process metrics instead of cAdvisor (§2, §6, §7, §8.1); SeaweedFS and Grafana memory limits raised to 1 GB and 512 MB after out-of-memory failures (§7.1); removed the open-questions section. Its answers: all three members contribute to every component; the final implementation is due on 7 December 2026; the cloud deployment stays optional, if time permits |
+| 1.3 | 2026-11-27 | Team | OpenSearch memory and host ports configurable in `.env` (§7.1) |
+| 1.4 | 2026-12-01 | Team | Ingest freshness has a metric and a dashboard panel (§8.1) |
+| 1.5 | 2026-12-02 | Team | GKE deployment built, per ADR-0015: §2.1, §6, §7.2, §8.3 (shared object store key, TLS only to GCS), §9, RSK-06 in §11 |

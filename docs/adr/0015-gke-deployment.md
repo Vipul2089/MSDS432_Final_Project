@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-02
-- Deciders: Group 6
+- Deciders: Team
 - Related: [HLD §7.2](../design/hld.md#72-cloud-gke), [LLD §8](../design/lld.md#8-health-endpoints-and-probes),
   [ADR-0009](0009-single-module-single-image.md), [ADR-0012](0012-watchdog-based-liveness-probe.md),
   [GKE guide](../guides/gke-deployment.md)

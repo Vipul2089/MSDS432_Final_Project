@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-11-26
-- Deciders: Group 6
+- Deciders: Team
 - Related: FR-05, FR-07, RPT-02 to RPT-04, [LLD §5.2](../design/lld.md#52-obs_gold),
   [LLD §6.5](../design/lld.md#65-hourly-rollup); amends the service list in
   [ADR-0009](0009-single-module-single-image.md)

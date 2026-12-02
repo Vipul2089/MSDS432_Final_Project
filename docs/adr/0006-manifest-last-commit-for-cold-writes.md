@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-11-09
-- Deciders: Group 6
+- Deciders: Team
 - Related: FR-04, INV-4, INV-7, FT-01, FT-02, [LLD §4.4](../design/lld.md#44-cold-object-layout)
 
 ## Context

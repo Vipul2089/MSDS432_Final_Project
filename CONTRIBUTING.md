@@ -1,6 +1,6 @@
 # Contributing
 
-This guide describes how Group 6 works in this repository.
+This guide describes how the team works in this repository.
 
 ## Workflow
 

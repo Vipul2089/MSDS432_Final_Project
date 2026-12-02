@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-11-09
-- Deciders: Group 6
+- Deciders: Team
 - Related: FR-02, FR-04, INV-1, INV-2, [HLD §3.3](../design/hld.md#33-search)
 
 ## Context

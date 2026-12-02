@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-11-09
-- Deciders: Group 6
+- Deciders: Team
 - Related: FR-02, FR-03, SQ-4, [LLD §4.4](../design/lld.md#44-cold-object-layout), [LLD §6.4](../design/lld.md#64-router)
 
 ## Context

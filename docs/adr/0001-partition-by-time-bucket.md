@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-11-09
-- Deciders: Group 6
+- Deciders: Team
 - Related: SQ-1, NFR-03, [LLD §4](../design/lld.md#4-partitioning-and-naming)
 
 ## Context

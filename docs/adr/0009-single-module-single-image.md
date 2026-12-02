@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-11-09
-- Deciders: Group 6
+- Deciders: Team
 - Related: NFR-02, ADR-0003, [HLD §7](../design/hld.md#7-deployment)
 - Amended by: [ADR-0014](0014-hourly-rollups-in-dlm.md), which removes the `aggregator` service
 

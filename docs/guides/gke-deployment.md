@@ -154,4 +154,4 @@ Storage Admin is added too.
 
 | Version | Date | Author | Change |
 | --- | --- | --- | --- |
-| 1.0 | 2026-12-02 | Group 6 | First version |
+| 1.0 | 2026-12-02 | Team | First version |

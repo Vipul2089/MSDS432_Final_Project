@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-11-09
-- Deciders: Group 6
+- Deciders: Team
 - Related: FR-04, INV-6, INV-7, FT-01, [LLD §6.3.4](../design/lld.md#634-recovery-and-retries)
 
 ## Context

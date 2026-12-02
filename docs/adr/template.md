@@ -2,7 +2,7 @@
 
 - Status: Proposed
 - Date: YYYY-MM-DD
-- Deciders: Group 6
+- Deciders: Team
 - Related: links to requirements, design sections, or other ADRs
 
 ## Context

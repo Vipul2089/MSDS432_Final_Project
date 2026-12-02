@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-11-09
-- Deciders: Group 6
+- Deciders: Team
 - Related: INV-5, FT-03, [LLD §3.3](../design/lld.md#33-event-id)
 
 ## Context

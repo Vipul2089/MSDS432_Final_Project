@@ -2,7 +2,7 @@
 
 - Status: Superseded by [ADR-0013](0013-shared-search-text-parser.md)
 - Date: 2026-11-09
-- Deciders: Group 6
+- Deciders: Team
 - Related: FR-02, SQ-4, [LLD §6.4.2](../design/lld.md#642-planning-and-execution)
 
 ## Context

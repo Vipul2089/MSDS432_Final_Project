@@ -5,7 +5,7 @@
 | Document ID | SRS-001 |
 | Version | 1.3 |
 | Status | Baselined |
-| Authors | Group 6: Gajendra Tiwari, Thiru Narayanasamy, Vipul Shukla |
+| Authors | Gajendra Tiwari, Thiru Narayanasamy, Vipul Shukla |
 | Approved by | Gajendra Tiwari |
 | Date | 2026-11-09 |
 | Related | [HLD-001](hld.md), [LLD-001](lld.md), [ADRs](../adr/README.md) |
@@ -138,7 +138,7 @@ provide the performance metrics.
 
 | Version | Date | Author | Change |
 | --- | --- | --- | --- |
-| 1.0 | 2026-11-09 | Group 6 | Baseline: data sources NSL-KDD and CloudTrail; HOT, WARM, and COLD tiers; anomaly flag only; GKE as a stretch goal |
-| 1.1 | 2026-11-27 | Group 6 | Added §1.4, which points to the glossary for identifiers and abbreviations |
-| 1.2 | 2026-11-27 | Group 6 | RPT-04 data source: cost is computed from `data_partitions` and `tier_prices` (ADR-0014) |
-| 1.3 | 2026-11-30 | Group 6 | RPT-04 and RPT-05 data sources include the daily storage and benchmark tables |
+| 1.0 | 2026-11-09 | Team | Baseline: data sources NSL-KDD and CloudTrail; HOT, WARM, and COLD tiers; anomaly flag only; GKE as a stretch goal |
+| 1.1 | 2026-11-27 | Team | Added §1.4, which points to the glossary for identifiers and abbreviations |
+| 1.2 | 2026-11-27 | Team | RPT-04 data source: cost is computed from `data_partitions` and `tier_prices` (ADR-0014) |
+| 1.3 | 2026-11-30 | Team | RPT-04 and RPT-05 data sources include the daily storage and benchmark tables |

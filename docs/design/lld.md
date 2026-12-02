@@ -5,7 +5,7 @@
 | Document ID | LLD-001 |
 | Version | 1.12 |
 | Status | Baselined |
-| Authors | Group 6: Gajendra Tiwari, Thiru Narayanasamy, Vipul Shukla |
+| Authors | Gajendra Tiwari, Thiru Narayanasamy, Vipul Shukla |
 | Approved by | Gajendra Tiwari |
 | Date | 2026-11-09 |
 | Related | [SRS-001](requirements.md), [HLD-001](hld.md), [ADRs](../adr/README.md) |
@@ -946,16 +946,16 @@ Go garbage-collection pause time (`go_gc_duration_seconds`) (SQ-2).
 
 | Version | Date | Author | Change |
 | --- | --- | --- | --- |
-| 1.0 | 2026-11-09 | Group 6 | Baseline |
-| 1.1 | 2026-11-26 | Group 6 | Search text syntax and analyzer (§3.1, §6.4.1, §6.4.2) per ADR-0013 |
-| 1.2 | 2026-11-26 | Group 6 | WARM → COLD no longer waits for `gold_final_at` (no aggregator); planner rule precedence (§6.3.1); `DLM_TEST_HOOK` (§7.1); FT-01 and FT-02 runners (§10.2) |
-| 1.3 | 2026-11-26 | Group 6 | `tier_prices` table; `dlm` keeps `doc_count` and `size_bytes` current for open partitions (§5.1) |
-| 1.4 | 2026-11-26 | Group 6 | Hourly rollup in `dlm` instead of an `aggregator` service, per ADR-0014 (§5.2, §6.5, §7.1); WARM → COLD waits for `gold_final_at` again (§6.3.1) |
-| 1.5 | 2026-11-27 | Group 6 | Glossary link (§1); report-to-dashboard mapping (§8.1) |
-| 1.6 | 2026-11-27 | Group 6 | Code-structure tree matches the repository (§2); resource profiles use process metrics instead of cAdvisor (§10.4) |
-| 1.7 | 2026-11-27 | Group 6 | §7.1 lists only the variables the code reads; ingest bulk, flush and record limits are fixed constants; GKE-only variables marked as planned (§4.3, §7.1) |
-| 1.8 | 2026-11-27 | Group 6 | `DLM_DUCKDB_MEMORY` and `ROUTER_DUCKDB_MEMORY`; Compose passes service settings, host ports and OpenSearch memory from `.env` (§7.1) |
-| 1.9 | 2026-11-30 | Group 6 | One dashboard with eight sections, OpenSearch data source and two alert rules (§8.1); `storage_daily` and `benchmark_trials` tables (§5.2) |
-| 1.10 | 2026-12-01 | Group 6 | loadgen live mode with `--interval` (§6.1); inbox poll 1 s (§6.2, §7.1); index refresh 1 s (§7.1); `ingest_freshness_seconds` implemented |
-| 1.11 | 2026-12-01 | Group 6 | Settings renamed: `S3_*` to `OBJECT_STORE_*` (`S3_USE_PATH_STYLE` to `OBJECT_STORE_PATH_STYLE`), `OS_URL` to `OPENSEARCH_URL`, `PG_DSN` to `POSTGRES_URL`; object store endpoint, region and path style set from `.env`, with the Google Cloud Storage values; loadgen live-mode flags listed (§7.1) |
-| 1.12 | 2026-12-02 | Group 6 | GKE deployment built, per ADR-0015: code structure (§2), replicas (§4.3), DuckDB secret for GCS (§6.4.3), `GCP_PROJECT` and `GCP_REGION`, GKE settings and what is not built (§7.1), probes (§8) |
+| 1.0 | 2026-11-09 | Team | Baseline |
+| 1.1 | 2026-11-26 | Team | Search text syntax and analyzer (§3.1, §6.4.1, §6.4.2) per ADR-0013 |
+| 1.2 | 2026-11-26 | Team | WARM → COLD no longer waits for `gold_final_at` (no aggregator); planner rule precedence (§6.3.1); `DLM_TEST_HOOK` (§7.1); FT-01 and FT-02 runners (§10.2) |
+| 1.3 | 2026-11-26 | Team | `tier_prices` table; `dlm` keeps `doc_count` and `size_bytes` current for open partitions (§5.1) |
+| 1.4 | 2026-11-26 | Team | Hourly rollup in `dlm` instead of an `aggregator` service, per ADR-0014 (§5.2, §6.5, §7.1); WARM → COLD waits for `gold_final_at` again (§6.3.1) |
+| 1.5 | 2026-11-27 | Team | Glossary link (§1); report-to-dashboard mapping (§8.1) |
+| 1.6 | 2026-11-27 | Team | Code-structure tree matches the repository (§2); resource profiles use process metrics instead of cAdvisor (§10.4) |
+| 1.7 | 2026-11-27 | Team | §7.1 lists only the variables the code reads; ingest bulk, flush and record limits are fixed constants; GKE-only variables marked as planned (§4.3, §7.1) |
+| 1.8 | 2026-11-27 | Team | `DLM_DUCKDB_MEMORY` and `ROUTER_DUCKDB_MEMORY`; Compose passes service settings, host ports and OpenSearch memory from `.env` (§7.1) |
+| 1.9 | 2026-11-30 | Team | One dashboard with eight sections, OpenSearch data source and two alert rules (§8.1); `storage_daily` and `benchmark_trials` tables (§5.2) |
+| 1.10 | 2026-12-01 | Team | loadgen live mode with `--interval` (§6.1); inbox poll 1 s (§6.2, §7.1); index refresh 1 s (§7.1); `ingest_freshness_seconds` implemented |
+| 1.11 | 2026-12-01 | Team | Settings renamed: `S3_*` to `OBJECT_STORE_*` (`S3_USE_PATH_STYLE` to `OBJECT_STORE_PATH_STYLE`), `OS_URL` to `OPENSEARCH_URL`, `PG_DSN` to `POSTGRES_URL`; object store endpoint, region and path style set from `.env`, with the Google Cloud Storage values; loadgen live-mode flags listed (§7.1) |
+| 1.12 | 2026-12-02 | Team | GKE deployment built, per ADR-0015: code structure (§2), replicas (§4.3), DuckDB secret for GCS (§6.4.3), `GCP_PROJECT` and `GCP_REGION`, GKE settings and what is not built (§7.1), probes (§8) |

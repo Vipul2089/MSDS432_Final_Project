@@ -533,7 +533,7 @@ after the restart.
 
 | Version | Date | Author | Change |
 | --- | --- | --- | --- |
-| 1.0 | 2026-11-11 | Group 6 | First version |
-| 1.1 | 2026-11-11 | Group 6 | Added section 3 on the NSL-KDD and CloudTrail datasets, and references |
-| 1.2 | 2026-11-27 | Group 6 | Matches the built system: `dlm` keeps the hourly totals (no `aggregator`), three dashboards; Prometheus without cAdvisor; internal identifiers replaced with plain words |
-| 1.3 | 2026-11-30 | Group 6 | One dashboard with eight sections |
+| 1.0 | 2026-11-11 | Team | First version |
+| 1.1 | 2026-11-11 | Team | Added section 3 on the NSL-KDD and CloudTrail datasets, and references |
+| 1.2 | 2026-11-27 | Team | Matches the built system: `dlm` keeps the hourly totals (no `aggregator`), three dashboards; Prometheus without cAdvisor; internal identifiers replaced with plain words |
+| 1.3 | 2026-11-30 | Team | One dashboard with eight sections |

@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-11-09
-- Deciders: Group 6
+- Deciders: Team
 - Related: FR-01, [LLD §6.2](../design/lld.md#62-ingest)
 
 ## Context

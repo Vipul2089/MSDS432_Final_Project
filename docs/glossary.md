@@ -5,7 +5,7 @@
 | Document ID | GLOSSARY-001 |
 | Version | 1.1 |
 | Status | Baselined |
-| Authors | Group 6: Gajendra Tiwari, Thiru Narayanasamy, Vipul Shukla |
+| Authors | Gajendra Tiwari, Thiru Narayanasamy, Vipul Shukla |
 | Date | 2026-11-27 |
 | Related | [SRS-001](design/requirements.md), [HLD-001](design/hld.md), [LLD-001](design/lld.md), [ADRs](adr/README.md) |
 
@@ -137,5 +137,5 @@ The words MUST, SHOULD and MAY in requirements are used as defined in
 
 | Version | Date | Author | Change |
 | --- | --- | --- | --- |
-| 1.0 | 2026-11-27 | Group 6 | First version |
-| 1.1 | 2026-11-27 | Group 6 | Removed `OQ-`, because HLD-001 no longer has open questions |
+| 1.0 | 2026-11-27 | Team | First version |
+| 1.1 | 2026-11-27 | Team | Removed `OQ-`, because HLD-001 no longer has open questions |

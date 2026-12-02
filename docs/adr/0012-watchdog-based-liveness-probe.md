@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-11-09
-- Deciders: Group 6
+- Deciders: Team
 - Related: NFR-02, NFR-05, SQ-5, [LLD §8](../design/lld.md#8-health-endpoints-and-probes)
 
 ## Context

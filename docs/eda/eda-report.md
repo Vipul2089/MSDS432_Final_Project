@@ -5,7 +5,7 @@
 | Document ID | EDA-001 |
 | Version | 1.0 |
 | Status | Current |
-| Authors | Group 6: Gajendra Tiwari, Thiru Narayanasamy, Vipul Shukla |
+| Authors | Gajendra Tiwari, Thiru Narayanasamy, Vipul Shukla |
 | Date | 2026-11-11 |
 | Related | [SRS-001](../design/requirements.md), [LLD-001](../design/lld.md), [GUIDE-001](../guides/end-to-end-walkthrough.md) |
 
@@ -324,5 +324,5 @@ all cells. Raw data is never committed; `data/` is listed in `.gitignore`.
 
 | Version | Date | Author | Change |
 | --- | --- | --- | --- |
-| 1.0 | 2026-11-11 | Group 6 | First version |
-| 1.1 | 2026-11-11 | Group 6 | Analysis moved from Python scripts to Jupyter notebooks; results unchanged |
+| 1.0 | 2026-11-11 | Team | First version |
+| 1.1 | 2026-11-11 | Team | Analysis moved from Python scripts to Jupyter notebooks; results unchanged |
