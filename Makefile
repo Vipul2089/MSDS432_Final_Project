@@ -52,6 +52,20 @@ test-failure-dlm-crash: ## Failure test: kill dlm while it copies a partition to
 test-failure-lost-cold-file: ## Failure test: lose a COLD file before verification
 	python3 test/failure/run.py lost-cold-file
 
+GCP_PROJECT ?= obsfabric-group6
+GCP_REGION  ?= us-central1
+GCS_BUCKET  ?= obsfabric-group6-data
+# The image tag is the commit, marked -dirty if the build inputs have uncommitted changes.
+IMAGE_TAG    = $(shell git rev-parse --short HEAD)$(shell git diff --quiet HEAD -- Dockerfile go.mod go.sum cmd internal || echo -dirty)
+
+.PHONY: cloud-image-build
+cloud-image-build: ## Build the service image in Cloud Build and push it to Artifact Registry
+	gcloud builds submit --project $(GCP_PROJECT) --region $(GCP_REGION) --config cloudbuild.yaml --substitutions _TAG=$(IMAGE_TAG)
+
+.PHONY: cloud-purge
+cloud-purge: ## DELETES all paid cloud resources: GKE clusters, disks, bucket data, images (asks first; keeps the project)
+	GCP_PROJECT=$(GCP_PROJECT) GCP_REGION=$(GCP_REGION) GCS_BUCKET=$(GCS_BUCKET) scripts/cloud-purge.sh
+
 .PHONY: test
 test: ## Run Go vet and unit tests
 	go vet ./...
