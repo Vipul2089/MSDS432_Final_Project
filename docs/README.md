@@ -6,6 +6,7 @@
 | [`design/hld.md`](design/hld.md) | High-level design (HLD-001) |
 | [`design/lld.md`](design/lld.md) | Low-level design (LLD-001) |
 | [`guides/end-to-end-walkthrough.md`](guides/end-to-end-walkthrough.md) | Plain-language walkthrough with a worked example (GUIDE-001) |
+| [`guides/gke-deployment.md`](guides/gke-deployment.md) | Running on Google Kubernetes Engine (GUIDE-002) |
 | [`eda/eda-report.md`](eda/eda-report.md) | Exploratory data analysis of the input datasets (EDA-001) |
 | [`adr/`](adr/README.md) | Architecture decision records and template |
 | [`diagrams/`](diagrams) | Mermaid diagram sources and rendered PNGs |

@@ -9,10 +9,11 @@ Course project for MSDS 432, Foundations of Data and AI Engineering (Fall
 ## Status
 
 Requirements and architecture are baselined at v1.0 (2026-11-09), and the
-Phase 3 implementation runs locally with Docker Compose. Working today:
-generating and loading NSL-KDD log files, search across all three storage
-tiers, automatic moves from HOT to WARM to COLD and deletion after retention,
-three Grafana dashboards, failure tests and a scripted demo. See the
+Phase 3 implementation runs locally with Docker Compose and on Google
+Kubernetes Engine (GKE). Working today: generating and loading NSL-KDD log
+files, in batches or as a live stream, search across all three storage tiers,
+automatic moves from HOT to WARM to COLD and deletion after retention, a
+Grafana dashboard, failure tests and a scripted demo. See the
 [milestones](docs/design/hld.md#12-milestones) in the high-level design.
 
 ## Documentation
@@ -23,6 +24,7 @@ three Grafana dashboards, failure tests and a scripted demo. See the
 | [High-level design](docs/design/hld.md) | Architecture, components, data flows, technology stack, deployment, milestones |
 | [Low-level design](docs/design/lld.md) | Code structure, schemas, algorithms, APIs, configuration, tests |
 | [End-to-end walkthrough](docs/guides/end-to-end-walkthrough.md) | Plain-language tour of the system with a worked example; start here |
+| [GKE guide](docs/guides/gke-deployment.md) | Running the system on Google Kubernetes Engine in your own Google Cloud project |
 | [Exploratory data analysis](docs/eda/eda-report.md) | Profile of the NSL-KDD and CloudTrail datasets, data quality issues, proposed changes |
 | [Architecture decision records](docs/adr/README.md) | One record per significant decision |
 | [Glossary](docs/glossary.md) | Identifiers, abbreviations and terms used in the documents |
@@ -39,7 +41,8 @@ three Grafana dashboards, failure tests and a scripted demo. See the
 ├── test/failure/      Failure tests (make test-failure-*)
 ├── deploy/
 │   ├── compose/       compose.yaml and Prometheus configuration
-│   └── grafana/       Grafana data sources and dashboards (JSON, provisioned at start)
+│   ├── grafana/       Grafana data sources and dashboards (JSON, provisioned at start)
+│   └── k8s/base/      Kubernetes manifests for GKE
 ├── docs/
 │   ├── adr/           Architecture decision records
 │   ├── design/        Requirements, high-level design, low-level design
@@ -48,8 +51,9 @@ three Grafana dashboards, failure tests and a scripted demo. See the
 │   └── guides/        Plain-language walkthroughs
 ├── eda/               Exploratory data analysis notebooks (Jupyter) and dataset download script
 ├── data/              Raw datasets, downloaded locally (not committed)
-├── scripts/           Demo script (make demo)
+├── scripts/           Demo and cloud clean-up scripts (make demo, make cloud-purge)
 ├── Dockerfile         One image for all Go services
+├── cloudbuild.yaml    Builds that image in Google Cloud (make cloud-image-build)
 ├── .env.example       Local settings; copied to .env by `make up`
 ├── CONTRIBUTING.md
 ├── Makefile           Development tasks (run `make help`)
@@ -236,6 +240,19 @@ docker compose --env-file .env -f deploy/compose/compose.yaml exec postgres \
   psql -U obs -d obs_meta -c 'select job_id, partition_id, job_type, status, attempt, error_msg from migration_jobs'
 ```
 
+## Running on Google Cloud
+
+The same stack runs on GKE, with Google Cloud Storage instead of SeaweedFS.
+The [GKE guide](docs/guides/gke-deployment.md) covers the one-time setup in
+your own project. After that, a session is:
+
+```sh
+make cloud-image-build   # build the image in Cloud Build
+# create the cluster (command in the guide), then:
+make gke-deploy
+make cloud-purge         # DELETES the cluster, its disks, bucket data and images when you finish
+```
+
 ## Prerequisites
 
 | Tool | Version | Used for |
@@ -244,6 +261,7 @@ docker compose --env-file .env -f deploy/compose/compose.yaml exec postgres \
 | Python | 3.11 or later | Exploratory data analysis only |
 | Go | 1.27 or later | Services |
 | Docker with Compose v2 | Current | Local stack |
+| Google Cloud CLI and kubectl | Current | GKE deployment only |
 
 ## Common tasks
 

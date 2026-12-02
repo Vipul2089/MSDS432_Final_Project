@@ -30,6 +30,7 @@ walkthrough use full words instead.
 | HLD-001 | [High-level design](design/hld.md) |
 | LLD-001 | [Low-level design](design/lld.md) |
 | GUIDE-001 | [End-to-end walkthrough](guides/end-to-end-walkthrough.md) |
+| GUIDE-002 | [GKE guide](guides/gke-deployment.md) |
 | EDA-001 | [Exploratory data analysis report](eda/eda-report.md) |
 | GLOSSARY-001 | This glossary |
 | ADR-NNNN | [Architecture decision record](adr/README.md) number NNNN |

@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Document ID | HLD-001 |
-| Version | 1.4 |
+| Version | 1.5 |
 | Status | Baselined |
 | Authors | Group 6: Gajendra Tiwari, Thiru Narayanasamy, Vipul Shukla |
 | Approved by | Gajendra Tiwari |
@@ -49,8 +49,8 @@ The system is a tiered data lake with a search tier in front of it:
 - **A catalog** in PostgreSQL records where every partition is. All search and
   lifecycle decisions go through it.
 
-The system runs locally with Docker Compose. GKE with Google Cloud Storage
-(GCS) is a stretch goal that uses the same container image.
+The system runs locally with Docker Compose, and on GKE with Google Cloud
+Storage (GCS) using the same container image (§7.2).
 
 ### 2.2 System diagram
 
@@ -153,13 +153,13 @@ These rules MUST hold at all times. The failure tests in
 | COLD query engine | DuckDB, embedded | Runs inside the Go process; reads Parquet straight from object storage; the same engine writes, verifies, and searches ([ADR-0003](../adr/0003-parquet-via-duckdb-for-cold-tier.md)) | Trino: needs a cluster. BigQuery: cloud only, billed per scan |
 | Catalog and reporting | PostgreSQL | Transactions, advisory locks, partial unique indexes, `INTERVAL` columns, built-in Grafana data source | MySQL: no partial indexes or `INTERVAL` column type |
 | Local object store | SeaweedFS | S3-compatible, Apache 2.0, actively maintained, runs in one container | MinIO: community edition no longer maintained |
-| Cloud object store | GCS (stretch goal) | Same cloud as GKE; cheaper Nearline and Coldline storage classes | n/a |
+| Cloud object store | GCS | Same cloud as GKE; cheaper Nearline and Coldline storage classes | n/a |
 | Object store client | AWS SDK for Go v2 (S3 API) | One client for SeaweedFS and for GCS through its S3-compatible XML API | Separate clients per store |
 | Metrics | Prometheus | The Kubernetes standard; Go runtime and process metrics out of the box | `docker stats`: no history |
 | Dashboards | Grafana | Real-time dashboards over Prometheus and PostgreSQL; dashboards kept as code | Tableau, Power BI: built for business reports, not live operations |
 | Packaging | Docker and Docker Compose | Same image everywhere; one command starts the stack | n/a |
-| Cloud runtime | GKE Standard (stretch goal) | Health probes, and separate SSD and standard-disk node pools for HOT and WARM | Autopilot: no control over node pools |
-| Build and CI | Make and GitHub Actions | One entry point for every task; tests on every pull request | n/a |
+| Cloud runtime | GKE Standard | Health probes and control over nodes; one node is enough at demo scale ([ADR-0015](../adr/0015-gke-deployment.md)) | Autopilot: no privileged init container for OpenSearch's kernel setting |
+| Build and CI | Make, GitHub Actions and Cloud Build | One entry point for every task; tests on every pull request; the cloud image is built in Google Cloud | n/a |
 | Exploratory analysis | Python (pandas) | Fast data profiling; never part of the running system | n/a |
 
 ## 7. Deployment
@@ -188,15 +188,23 @@ OpenSearch's heap and memory limit, and every host port, can be changed in
 On a single OpenSearch node, WARM means read-only and force-merged, because
 there is no second node to move data to.
 
-### 7.2 Cloud (GKE, stretch goal)
+### 7.2 Cloud (GKE)
 
-- One zonal GKE Standard cluster, created for each test run and deleted
-  afterwards.
-- OpenSearch installed from its official Helm chart, with a HOT node pool on
-  SSD persistent disks and a WARM node pool on standard persistent disks.
-- GCS for Bronze and COLD, accessed with HMAC keys stored as Kubernetes
-  Secrets.
-- Liveness, readiness, and startup probes on every service.
+Steps are in the [GKE guide](../guides/gke-deployment.md); the reasons are in
+[ADR-0015](../adr/0015-gke-deployment.md).
+
+- One zonal GKE Standard cluster with one `e2-standard-4` node, created for
+  each session and deleted afterwards (`make cloud-purge`).
+- Kubernetes manifests in `deploy/k8s/base`, rendered by Kustomize. One
+  OpenSearch node holds HOT and WARM, as locally.
+- GCS for Bronze and COLD through its S3-compatible API, with an HMAC key
+  stored as a Kubernetes Secret.
+- The image is built by Cloud Build and pulled from Artifact Registry.
+- Liveness, readiness, and startup probes on every Go service.
+- The project and secrets come from git-ignored `.env` files, so each team
+  member can deploy to their own project.
+- Measured on one node: lifecycle demo in all three tiers after 227 s; COLD
+  search 0.3–0.8 s, against 12–16 s from a laptop to the same bucket.
 
 ## 8. Cross-cutting concerns
 
@@ -234,11 +242,12 @@ there is no second node to move data to.
 - Source data is public or synthetic.
 - Secrets are kept in an uncommitted `.env` file locally and in Kubernetes
   Secrets on GKE. Secrets MUST NOT be committed.
-- Only `dlm` has permission to delete objects.
+- All services share one object store key; only `dlm` deletes objects.
 - All SQL uses bound parameters, and search text is escaped before it is used
   in a pattern.
-- TLS is used on GKE. Inside the local Compose network, traffic may be
-  unencrypted.
+- Traffic to GCS uses TLS. Traffic inside the Compose network and the GKE
+  cluster is unencrypted, and nothing is exposed outside them; on GKE,
+  access is through `kubectl port-forward`.
 
 ## 9. Key decisions
 
@@ -258,6 +267,7 @@ there is no second node to move data to.
 | [0012](../adr/0012-watchdog-based-liveness-probe.md) | Base the liveness probe on an internal watchdog |
 | [0013](../adr/0013-shared-search-text-parser.md) | Parse search text once for all tiers |
 | [0014](../adr/0014-hourly-rollups-in-dlm.md) | Build hourly rollups in dlm, without an aggregator service |
+| [0015](../adr/0015-gke-deployment.md) | Deploy to GKE with Kustomize, one OpenSearch node and GCS through its S3 API |
 
 ## 10. Changes from the Phase 2 design
 
@@ -284,7 +294,7 @@ there is no second node to move data to.
 | RSK-03 | OpenSearch needs too much memory for laptops | Medium | Medium | Fixed 1.5 GB heap; test at 10 GB, not 100 GB |
 | RSK-04 | COLD search is slow | High | Low | Limit the COLD time window; report the measured difference honestly (SQ-4) |
 | RSK-05 | Not enough time to finish | Medium | High | Finish the MVP (M0–M4) before any stretch goal |
-| RSK-06 | GCS's S3-compatible API lacks a feature we use | Low | Medium | Spike SP-4 before the GKE stretch goal |
+| RSK-06 | GCS's S3-compatible API lacks a feature we use | Low | Medium | Occurred: GCS rejected the signed `Accept-Encoding` header; the client no longer signs it ([ADR-0015](../adr/0015-gke-deployment.md)) |
 
 ## 12. Milestones
 
@@ -320,3 +330,4 @@ there is no second node to move data to.
 | 1.2 | 2026-11-27 | Group 6 | M5 scope without the `aggregator` (§12); Prometheus process metrics instead of cAdvisor (§2, §6, §7, §8.1); SeaweedFS and Grafana memory limits raised to 1 GB and 512 MB after out-of-memory failures (§7.1); removed the open-questions section. Its answers: all three members contribute to every component; the final implementation is due on 7 December 2026; the cloud deployment stays optional, if time permits |
 | 1.3 | 2026-11-27 | Group 6 | OpenSearch memory and host ports configurable in `.env` (§7.1) |
 | 1.4 | 2026-12-01 | Group 6 | Ingest freshness has a metric and a dashboard panel (§8.1) |
+| 1.5 | 2026-12-02 | Group 6 | GKE deployment built, per ADR-0015: §2.1, §6, §7.2, §8.3 (shared object store key, TLS only to GCS), §9, RSK-06 in §11 |

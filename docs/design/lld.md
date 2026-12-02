@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Document ID | LLD-001 |
-| Version | 1.11 |
+| Version | 1.12 |
 | Status | Baselined |
 | Authors | Group 6: Gajendra Tiwari, Thiru Narayanasamy, Vipul Shukla |
 | Approved by | Gajendra Tiwari |
@@ -61,17 +61,19 @@ One Go module builds every service ([ADR-0009](../adr/0009-single-module-single-
 ├── migrations/           Numbered SQL migrations (golang-migrate: NNNN_name.up.sql and .down.sql)
 ├── deploy/
 │   ├── compose/          compose.yaml and Prometheus configuration
-│   └── grafana/          Provisioned data sources and dashboards (JSON)
-├── scripts/              demo.sh, run by make demo
+│   ├── grafana/          Provisioned data sources and dashboards (JSON)
+│   └── k8s/base/         Kubernetes manifests for GKE, rendered by Kustomize
+├── scripts/              demo.sh (make demo) and cloud-purge.sh (make cloud-purge)
 ├── test/
 │   └── failure/          Failure tests FT-01 and FT-02 (run.py)
 ├── Dockerfile
+├── cloudbuild.yaml       Cloud Build image build (make cloud-image-build)
 ├── go.mod
 └── Makefile
 ```
 
 Not built yet: the CloudTrail mapper (`internal/source/cloudtrail`, optional),
-Kubernetes manifests (`deploy/k8s`, stretch goal), benchmark queries BQ-1 to
+benchmark queries BQ-1 to
 BQ-3, and the watchdog behind `/healthz`
 ([ADR-0012](../adr/0012-watchdog-based-liveness-probe.md)). FT-03 is run by
 hand ([§10.2](#102-failure-tests)).
@@ -202,8 +204,8 @@ has ended **and** it has received no writes for `late_window`
 - At 100 GB over 90 days (about 1.1 GB per day), each index has one primary
   shard. One index for all sources avoids the roughly 120 tiny shards that
   one index per source per day would create.
-- The index template sets 0 replicas, because there is one local node. GKE
-  would use 1, set by `OS_REPLICAS` ([§7.1](#71-environment-variables)).
+- The index template sets 0 replicas, because there is one OpenSearch node,
+  locally and on GKE ([ADR-0015](../adr/0015-gke-deployment.md)).
 - WARM indices are force-merged to one segment per shard.
 
 ### 4.4 COLD object layout
@@ -674,8 +676,8 @@ Errors use RFC 9457 problem details (`application/problem+json`):
   therefore runs on its own connection.
 - On startup, the router configures the database once:
   - `LOAD httpfs`
-  - `CREATE SECRET`: type `s3` with a path-style endpoint for SeaweedFS, or
-    type `gcs` with HMAC keys on GKE
+  - `CREATE SECRET`: type `s3` with the object store endpoint: SeaweedFS
+    locally, or `storage.googleapis.com` with an HMAC key for GCS
   - `SET memory_limit = '512MB'`
   - `SET threads = 2`
 
@@ -745,7 +747,11 @@ to `https://storage.googleapis.com`, with `OBJECT_STORE_REGION=auto` and an
 HMAC key, uses Google Cloud Storage through its S3-compatible API instead.
 `.env` also sets the host ports (`ROUTER_PORT`, `GRAFANA_PORT`, and so on)
 and OpenSearch's heap and memory limit (`OPENSEARCH_HEAP`,
-`OPENSEARCH_MEMORY`). `.env.example` lists every optional setting.
+`OPENSEARCH_MEMORY`), and the Google Cloud project and region for the cloud
+make targets (`GCP_PROJECT`, `GCP_REGION`). `.env.example` lists every
+optional setting. On GKE, the services read `deploy/k8s/base/.env` through a
+Kubernetes Secret, and `POSTGRES_URL` and `OPENSEARCH_URL` are set in the
+manifests.
 
 `loadgen` takes command-line flags instead (`-target-gb`, `-backfill`,
 `-file-mb`, `-seed`, `-input`, `-out`, `-live`, `-rate`, `-interval`).
@@ -770,10 +776,10 @@ becomes a variable only when a deployment needs a different value.
 | Search text length; result limit | 200 characters; 1–1,000, default 100 | `internal/router` ([§6.4.1](#641-api)) |
 | Query audit queue | 1,000 rows | `internal/router` |
 
-**Planned for the GKE stretch goal, not built:** `OS_USERNAME` and
-`OS_PASSWORD` (the local OpenSearch runs without security), `OS_REPLICAS`
-(1 on GKE), `OS_WARM_ALLOCATION` (move WARM indices to standard-disk nodes),
-and `DEBUG_ENDPOINTS` (`/debug/hang` for FT-04).
+**Not built:** OpenSearch credentials, replicas and WARM node allocation,
+which the single-node GKE deployment does not need
+([ADR-0015](../adr/0015-gke-deployment.md)), and `DEBUG_ENDPOINTS`
+(`/debug/hang` for FT-04).
 
 ### 7.2 Lifecycle policies
 
@@ -800,7 +806,8 @@ Policies are rows in `tier_policies`, created by a migration
 | `/metrics` | Prometheus metrics, including Go runtime metrics |
 | `/debug/hang` | Blocks the main loop, for FT-04. Available only when `DEBUG_ENDPOINTS=true` |
 
-Kubernetes probes (stretch goal):
+Kubernetes probes, as set in `deploy/k8s/base`. The readiness probe also has
+`timeoutSeconds: 3`, because `/readyz` allows its checks 2 s:
 
 ```yaml
 livenessProbe:
@@ -951,3 +958,4 @@ Go garbage-collection pause time (`go_gc_duration_seconds`) (SQ-2).
 | 1.9 | 2026-11-30 | Group 6 | One dashboard with eight sections, OpenSearch data source and two alert rules (§8.1); `storage_daily` and `benchmark_trials` tables (§5.2) |
 | 1.10 | 2026-12-01 | Group 6 | loadgen live mode with `--interval` (§6.1); inbox poll 1 s (§6.2, §7.1); index refresh 1 s (§7.1); `ingest_freshness_seconds` implemented |
 | 1.11 | 2026-12-01 | Group 6 | Settings renamed: `S3_*` to `OBJECT_STORE_*` (`S3_USE_PATH_STYLE` to `OBJECT_STORE_PATH_STYLE`), `OS_URL` to `OPENSEARCH_URL`, `PG_DSN` to `POSTGRES_URL`; object store endpoint, region and path style set from `.env`, with the Google Cloud Storage values; loadgen live-mode flags listed (§7.1) |
+| 1.12 | 2026-12-02 | Group 6 | GKE deployment built, per ADR-0015: code structure (§2), replicas (§4.3), DuckDB secret for GCS (§6.4.3), `GCP_PROJECT` and `GCP_REGION`, GKE settings and what is not built (§7.1), probes (§8) |

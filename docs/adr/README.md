@@ -36,3 +36,4 @@ Statuses: `Proposed`, `Accepted`, `Rejected`, `Deprecated`,
 | [0012](0012-watchdog-based-liveness-probe.md) | Base the liveness probe on an internal watchdog | Accepted |
 | [0013](0013-shared-search-text-parser.md) | Parse search text once for all tiers | Accepted |
 | [0014](0014-hourly-rollups-in-dlm.md) | Build hourly rollups in dlm, without an aggregator service | Accepted |
+| [0015](0015-gke-deployment.md) | Deploy to GKE with Kustomize, one OpenSearch node and GCS through its S3 API | Accepted |
