@@ -20,14 +20,21 @@ cents. Run `make cloud-purge` when you finish (see [Cleaning up](#cleaning-up)).
 
 ## Prerequisites
 
-- The [Google Cloud CLI](https://cloud.google.com/sdk/docs/install), signed in
-  with `gcloud auth login`, and `kubectl`.
-- The GKE sign-in plugin: `gcloud components install gke-gcloud-auth-plugin`.
-  With a Homebrew install, also add
-  `export PATH="/opt/homebrew/share/google-cloud-sdk/bin:$PATH"` to
-  `~/.zshrc`, or `kubectl` cannot find the plugin.
-- A Google Cloud project with billing enabled, where you are Owner, or Editor
-  and Storage Admin.
+Docker is not needed: Cloud Build builds the image.
+
+| Tool | Install on macOS | Check |
+| --- | --- | --- |
+| Google Cloud CLI | `brew install --cask gcloud-cli`, then `gcloud auth login` | `gcloud --version` |
+| `kubectl` | Comes with Docker Desktop, or `brew install kubectl` | `kubectl version --client` |
+| GKE sign-in plugin for `kubectl` | `gcloud components install gke-gcloud-auth-plugin` | `gke-gcloud-auth-plugin --version` |
+
+With the Homebrew install of the Google Cloud CLI, also add
+`export PATH="/opt/homebrew/share/google-cloud-sdk/bin:$PATH"` to `~/.zshrc`
+and open a new terminal; otherwise `kubectl` cannot find the plugin. Other
+systems: see [Install the gcloud CLI](https://cloud.google.com/sdk/docs/install).
+
+You also need a Google Cloud project with billing enabled, where you are
+Owner, or Editor and Storage Admin.
 
 ## One-time setup
 

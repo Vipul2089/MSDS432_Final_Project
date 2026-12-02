@@ -257,11 +257,12 @@ make cloud-purge         # DELETES the cluster, its disks, bucket data and image
 
 | Tool | Version | Used for |
 | --- | --- | --- |
+| Docker with Compose v2 | Current | Local stack; the images are built inside Docker |
+| Make and curl | Any | Every task (`make help`); the demo script |
+| Python | 3.11 or later | Demo script and failure tests (standard library only); exploratory data analysis |
+| Go | 1.27 or later | Unit tests (`make test`) only |
 | Node.js | 20 or later | Rendering diagrams and linting Markdown (through `npx`) |
-| Python | 3.11 or later | Exploratory data analysis only |
-| Go | 1.27 or later | Services |
-| Docker with Compose v2 | Current | Local stack |
-| Google Cloud CLI and kubectl | Current | GKE deployment only |
+| Google Cloud CLI, `kubectl` and `gke-gcloud-auth-plugin` | Current | GKE deployment only; see the [GKE guide](docs/guides/gke-deployment.md#prerequisites) |
 
 ## Common tasks
 
